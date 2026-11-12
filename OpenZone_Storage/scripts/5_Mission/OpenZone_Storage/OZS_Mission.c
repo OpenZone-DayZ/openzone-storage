@@ -21,6 +21,8 @@ modded class MissionServer
         // point; the controller writes the real summary a little later.
         OZS_Controller c = OZS_Controller.Get();
         c.OnMissionStarted();
+        // The module's card on Ядро › Огляд (the core's OZ_AdminFacts).
+        OZ_AdminFacts.Register(new OZS_Facts());
         OZ_Log.Info("storage loaded: boxes=" + c.BoxCount() + " open=" + c.OpenCount());
     }
 
