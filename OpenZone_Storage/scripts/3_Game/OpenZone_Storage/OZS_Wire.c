@@ -32,6 +32,17 @@ class OZS_Row
     // them as 20, 25 and 50 (2026-09-25).
     int ammo;
     int health;   // 0..100, for the damage tint
+    // THE REST OF THE ITEM'S STATE (OZS_ProxyState). `vars` is the game's own
+    // numerical variables as EntityAI.GetVariablesFloat hands them out: the
+    // mask, then temperature and frozen, wet, liquid type, colour, cleanness,
+    // and whatever a mod adds through SerializeNumericalVars. The quantity is
+    // in it too, but the client parks it and keeps setting the quantity from
+    // `qty`, as it always did (OZS_ProxyState.Apply). `extra` is what the item
+    // adds through OZS_WriteProxyState for state the game keeps outside that
+    // channel -- the food stage. A cooked fish was drawn raw in the box until
+    // these existed (owner, 2026-11-19). Null travels as empty.
+    ref array<float> vars;
+    ref array<float> extra;
     string cls;
 
     void Set(int h, int p, int locType, int slotId, int r, int c, int f, string type)
@@ -81,6 +92,8 @@ class OZS_Wire
         ctx.Write(r.qtyMax);
         ctx.Write(r.ammo);
         ctx.Write(r.health);
+        WriteFloats(ctx, r.vars, r.cls);
+        WriteFloats(ctx, r.extra, r.cls);
         ctx.Write(r.cls);
     }
 
@@ -97,7 +110,49 @@ class OZS_Wire
         if (!ctx.Read(r.qtyMax)) return false;
         if (!ctx.Read(r.ammo)) return false;
         if (!ctx.Read(r.health)) return false;
+        r.vars = new array<float>();
+        if (!ReadFloats(ctx, r.vars)) return false;
+        r.extra = new array<float>();
+        if (!ReadFloats(ctx, r.extra)) return false;
         if (!ctx.Read(r.cls)) return false;
+        return true;
+    }
+
+    // A COUNT, THEN THE NUMBERS. A count no row could honestly carry ends the
+    // read instead of allocating whatever a misaligned stream says.
+    static const int FLOATS_MAX = 64;
+
+    // `cls` only names the item in the warning.
+    static void WriteFloats(ParamsWriteContext ctx, array<float> v, string cls)
+    {
+        int n = 0;
+        if (v)
+            n = v.Count();
+        // A list cut short would be read back in the wrong order by every
+        // DeSerializeNumericalVars after the cut, so it travels whole or not
+        // at all: the proxy then keeps the config's defaults, which is what
+        // it showed before any of this existed.
+        if (n > FLOATS_MAX)
+        {
+            OZ_Log.Warn("storage: proxy: " + cls + " has " + n.ToString() + " state number(s), more than a row carries (" + FLOATS_MAX.ToString() + "); its proxy keeps the defaults");
+            n = 0;
+        }
+        ctx.Write(n);
+        for (int i = 0; i < n; i++)
+            ctx.Write(v.Get(i));
+    }
+
+    static bool ReadFloats(ParamsReadContext ctx, array<float> into)
+    {
+        int n;
+        if (!ctx.Read(n)) return false;
+        if (n < 0 || n > FLOATS_MAX) return false;
+        for (int i = 0; i < n; i++)
+        {
+            float f;
+            if (!ctx.Read(f)) return false;
+            into.Insert(f);
+        }
         return true;
     }
 

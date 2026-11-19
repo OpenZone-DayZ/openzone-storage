@@ -427,6 +427,9 @@ class OZS_Mirrors
             if (!ctx.Read(id) || !ctx.Read(cls) || !ctx.Read(total) || !ctx.Read(version))
                 return true;
             OZS_Mirrors.Get().Drop(id);
+            // The item state's share of this build starts from nothing; End
+            // reports it beside the whole build.
+            OZS_ProxyState.TakeMs();
             // `ref` on the local: a `new` held by a plain local can be
             // collected before it reaches the array that owns it.
             ref OZS_Mirror m = new OZS_Mirror(id, cls, total, version);
@@ -742,7 +745,8 @@ class OZS_Mirror
 
     // What of an item's state the proxy is given. Not the blob: it would buy
     // a correct field nobody on a client reads and pay with another mod's
-    // OnStoreLoad running where it was never meant to (§10.2).
+    // OnStoreLoad running where it was never meant to (§10.2). The game's own
+    // numerical variables and the food stage come through OZS_ProxyState.
     static void Dress(EntityAI e, OZS_Row r)
     {
         // WHICH WAY ROUND, TOLD TO THE ITEM AND NOT ONLY TO ITS CELL.
@@ -761,6 +765,10 @@ class OZS_Mirror
             e.GetInventory().SetFlipCargo(r.flip == 1);
         if (r.health >= 0)
             e.SetHealth01("", "", r.health / 100.0);
+        // THE REST OF ITS STATE, BEFORE THE QUANTITY: the game's numerical
+        // variables and the food stage (OZS_ProxyState). First, so that a
+        // bottle's quantity hooks below already see the liquid in it.
+        OZS_ProxyState.Apply(e, r);
         ItemBase item = ItemBase.Cast(e);
         if (item && r.qty >= 0)
         {
@@ -813,6 +821,7 @@ class OZS_Mirror
             asBox.OZS_SetRestoring(false);
         string s = "storage: proxy: box " + m_Id + " built with " + m_Items.Count().ToString() + " of " + total.ToString() + " item(s)";
         s = s + " in " + (m_Spent * 1000).ToString() + " ms of work over " + wall.ToString() + " ms";
+        s = s + ", " + OZS_ProxyState.TakeMs().ToString() + " ms of it the item state";
         if (m_Missed > 0)
             s = s + ", " + m_Missed.ToString() + " REFUSED BY THIS CLIENT";
         OZ_Log.Info(s);

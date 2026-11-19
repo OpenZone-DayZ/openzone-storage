@@ -886,6 +886,9 @@ class OZS_Session
         Magazine mag = Magazine.Cast(e);
         if (mag)
             r.ammo = mag.GetAmmoCount();
+        // AND EVERYTHING ELSE THE PICTURE DEPENDS ON: temperature, wet,
+        // liquid, cleanness, the food stage (OZS_ProxyState).
+        OZS_ProxyState.Describe(e, r);
     }
 
     // Every proxy of this box hears every change (§8.4), including the one
@@ -1713,7 +1716,16 @@ class OZS_Watcher
         if (!m_Begun)
         {
             m_Started = t0;
+            // THE ONE STEP OF AN OPEN THAT IS NOT PACED: every row is built
+            // here, in one frame (review 2026-09-26, source of lag (3), ~6 ms
+            // per 1000). Timed on every open, with the item state's share of
+            // it, so its price is a number in the log (2026-11-19).
+            OZS_ProxyState.TakeMs();
+            int snapTicks = TickCount(0);
             m_Session.Snapshot(m_Rows);
+            float snapMs = TickCount(snapTicks) / 10000.0;
+            float snapStateMs = OZS_ProxyState.TakeMs();
+            OZ_Log.Info("storage: proxy: snapshot of " + m_Session.m_Id + " for " + m_Uid + ": " + m_Rows.Count().ToString() + " row(s) in " + snapMs.ToString() + " ms in one frame, " + snapStateMs.ToString() + " ms of it the item state");
             Man target = Player();
             PlayerIdentity to = Who();
             string aim = "target=none";
