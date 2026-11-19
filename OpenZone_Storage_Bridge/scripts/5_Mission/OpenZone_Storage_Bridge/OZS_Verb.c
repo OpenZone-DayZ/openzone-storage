@@ -54,6 +54,77 @@ modded class DZMCP_BridgeCore
             FinishCommand(DZMCP_STATUS_FAILED, detail);
     }
 
+    // STAND ONLY (2026-11-19): what a cooked, soaked or filled item would
+    // carry, set on the server the way the game sets it, so the proxy can be
+    // shown one. Answers "" when everything asked for was set, otherwise why
+    // not -- the item is then not put in, and the check is not run on an item
+    // that only looks prepared.
+    protected string OZS_SetState(EntityAI e, map<string, string> args)
+    {
+        ItemBase item = ItemBase.Cast(e);
+        string stageText = OZS_Arg(args, "stage", "");
+        if (stageText != "")
+        {
+            Edible_Base food = Edible_Base.Cast(e);
+            if (!food || !food.GetFoodStage())
+                return e.GetType() + " has no food stage";
+            int stage = FoodStageType.NONE;
+            for (int s = 1; s < FoodStageType.COUNT; s++)
+            {
+                string name = FoodStage.GetFoodStageName(s);
+                name.ToLower();
+                if (name == stageText)
+                    stage = s;
+            }
+            if (stage == FoodStageType.NONE)
+                return "no food stage called " + stageText;
+            food.ChangeFoodStage(stage);
+            if (food.GetFoodStageType() != stage)
+                return e.GetType() + " stayed " + FoodStage.GetFoodStageName(food.GetFoodStageType());
+        }
+        string tempText = OZS_Arg(args, "temp", "");
+        if (tempText != "")
+        {
+            if (!e.CanHaveTemperature())
+                return e.GetType() + " has no temperature";
+            e.SetTemperatureDirect(tempText.ToFloat());
+        }
+        string wetText = OZS_Arg(args, "wet", "");
+        if (wetText != "")
+        {
+            if (!item)
+                return e.GetType() + " is not an item";
+            item.SetWet(wetText.ToFloat());
+        }
+        string liquidText = OZS_Arg(args, "liquid", "");
+        if (liquidText != "")
+        {
+            if (!item)
+                return e.GetType() + " is not an item";
+            item.SetLiquidType(liquidText.ToInt());
+        }
+        string cleanText = OZS_Arg(args, "clean", "");
+        if (cleanText != "")
+        {
+            if (!item)
+                return e.GetType() + " is not an item";
+            item.SetCleanness(cleanText.ToInt());
+        }
+        // Last, so a container's quantity is set after its liquid. A quantity
+        // other than the config's is the only way to see that it survives the
+        // record: a default one comes back right even when it was never saved.
+        string qtyText = OZS_Arg(args, "qty", "");
+        if (qtyText != "")
+        {
+            if (!item || !item.HasQuantity())
+                return e.GetType() + " has no quantity";
+            item.SetQuantity(qtyText.ToFloat());
+            if (Math.AbsFloat(item.GetQuantity() - qtyText.ToFloat()) > 0.5)
+                return e.GetType() + " took quantity " + item.GetQuantity().ToString() + " for " + qtyText;
+        }
+        return "";
+    }
+
     protected string OZS_Arg(map<string, string> args, string key, string fallback)
     {
         if (!args)
@@ -462,6 +533,10 @@ modded class DZMCP_BridgeCore
             //   do=move   id=<box id> handle=N row=R col=C [into=H] [slot=S]
             //   do=out    id=<box id> handle=N
             //   do=in     id=<box id> item=<class> [row=R col=C]
+            //             [stage=raw|baked|boiled|dried|burned|rotten]
+            //             [temp=C] [wet=0..1] [liquid=<LIQUID_ id>] [clean=1] [qty=N]
+            //             the item's state is set before it goes in, as if
+            //             it had been cooked, soaked or filled (2026-11-19)
             string pxDo = OZS_Arg(args, "do", "status");
             if (pxDo == "status")
             {
@@ -647,6 +722,22 @@ modded class DZMCP_BridgeCore
             {
                 detail = "that player is not watching " + pxId;
                 return false;
+            }
+            if (pxDo == "load")
+            {
+                // STAND ONLY (2026-11-19): see OZS_StandLoad.c.
+                detail = OZS_StandLoad.Load(pxS, OZS_Arg(args, "n", "1500").ToInt(), OZS_Arg(args, "now", "0") == "1", OZS_Arg(args, "kill", "0").ToInt());
+                return detail.IndexOf("loaded") == 0;
+            }
+            if (pxDo == "attach")
+            {
+                detail = OZS_StandLoad.Attach(pxS, OZS_Arg(args, "n", "1500").ToInt());
+                return detail.IndexOf("attached") == 0;
+            }
+            if (pxDo == "commit")
+            {
+                detail = OZS_StandLoad.Commit(pxS);
+                return detail.IndexOf("committed") == 0;
             }
             int pxHandle = OZS_Arg(args, "handle", "1").ToInt();
             int pxRow = OZS_Arg(args, "row", "-1").ToInt();
@@ -989,6 +1080,12 @@ modded class DZMCP_BridgeCore
                     detail = "the player cannot hold a " + pxItem;
                     return false;
                 }
+                string pxState = OZS_SetState(pxMade, args);
+                if (pxState != "")
+                {
+                    detail = pxState;
+                    return false;
+                }
                 int pxLow;
                 int pxHigh;
                 pxMade.GetNetworkID(pxLow, pxHigh);
@@ -1199,6 +1296,16 @@ modded class DZMCP_BridgeCore
                 }
                 detail = "#" + handle.ToString() + " " + got.GetType() + " netid " + got.GetNetworkIDString();
                 detail = detail + " tree " + OZS_Records.CountTree(got).ToString();
+                // THE STATE A PROXY IS GIVEN (OZS_ProxyState), as the server
+                // holds it, so a picture on the client can be checked against
+                // its source instead of against a guess (2026-11-19).
+                detail = detail + " mask " + got.m_VariablesMask.ToString() + " temp " + got.GetTemperature().ToString() + " frozen " + got.GetIsFrozen().ToString();
+                ItemBase sib = ItemBase.Cast(got);
+                if (sib)
+                    detail = detail + " wet " + sib.GetWet().ToString() + " liquid " + sib.GetLiquidType().ToString() + " clean " + sib.GetCleanness().ToString();
+                Edible_Base sfood = Edible_Base.Cast(got);
+                if (sfood && sfood.GetFoodStage())
+                    detail = detail + " stage " + sfood.GetFoodStageType().ToString();
                 // EVERY GATE A SPLIT ASKS, named one by one (2026-09-26: a
                 // stack inside a container hung in a stash's slot was refused
                 // #STR_OZS_NO_SPLIT and nothing said by whom).
@@ -1271,6 +1378,18 @@ modded class DZMCP_BridgeCore
             }
             detail = "auth: unknown do=" + what;
             return false;
+        }
+
+        if (op == "frames")
+        {
+            // STAND ONLY (2026-11-19): the server's frame clock, see
+            // OZS_StandLoad.c. do=start | report | stop.
+            string frDo = OZS_Arg(args, "do", "report");
+            if (frDo == "start")
+                detail = OZS_StandFrames.Start();
+            else
+                detail = OZS_StandFrames.Report(frDo == "stop");
+            return true;
         }
 
         OZ_StorageBox target = OZS_Pick(args, detail);
