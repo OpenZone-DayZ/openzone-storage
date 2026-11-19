@@ -772,6 +772,10 @@ class OZS_Session
     // operations queue behind it (OperateAs) and the session does not end
     // (IsDone).
     ref OZS_WholeJob m_Whole;
+    // How many times in a row a whole write has been started again because a
+    // root left the box while it ran (TickWhole). Back to 0 on a write that
+    // finishes.
+    protected int m_WholeAgain;
 
     // Starts one. True when it is running -- the letter is on its way, as
     // far as every caller is concerned -- false when it could not even
@@ -807,8 +811,23 @@ class OZS_Session
         m_Whole = null;
         if (done.m_Failed)
         {
-            OZ_Log.Error("storage: proxy: a turn of box " + m_Id + " was written short: " + done.m_Why);
             done.Abort();
+            // A ROOT LEFT THE BOX WHILE IT WAS BEING WRITTEN: the box is
+            // written again from what it holds now, three times at most.
+            // Ending the session instead would leave the record at its last
+            // version, and a whole write is often a repair -- the record and
+            // the box disagreed -- so the next open would bring back whatever
+            // had left (2026-11-19). A sort that loses a root this way becomes
+            // a plain rewrite: nothing moves, and the rebuild the sort waits
+            // for finds the box as it was.
+            if (done.m_Vanished && m_Auth && m_WholeAgain < 3)
+            {
+                m_WholeAgain++;
+                OZ_Log.Warn("storage: proxy: box " + m_Id + ": " + done.m_Why + "; writing it again from what it holds now (" + m_WholeAgain.ToString() + " of 3)");
+                if (OZS_Commit.Whole(this, done.m_Note + ", again", done.m_Closing))
+                    return;
+            }
+            OZ_Log.Error("storage: proxy: a turn of box " + m_Id + " was written short: " + done.m_Why);
             if (done.m_Closing && m_Auth)
             {
                 OZ_Log.Error("storage: proxy: box " + m_Id + " could not be written on the way out; what it held is below");
@@ -817,6 +836,7 @@ class OZS_Session
             Fail("the turn could not be written");
             return;
         }
+        m_WholeAgain = 0;
         if (!done.m_Letter.PostWritten(done.FileName(), done.m_Blobs, done.m_Entities, done.m_Closing, done.m_Note, done.m_Frames, done.m_WorkMs))
             return;
         if (done.m_Closing)

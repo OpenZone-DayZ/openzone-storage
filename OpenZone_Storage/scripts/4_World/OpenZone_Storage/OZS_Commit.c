@@ -420,9 +420,20 @@ class OZS_Letter
         }
     }
 
+    // A ROOT ON ITS WAY OUT IS NOT A ROOT. An entity set for deletion is
+    // still in the container's cargo for the rest of the frame, so a list of
+    // roots taken from the box (OZS_GetRoots) still names it -- but Flatten
+    // and CountTree leave it out, and by the frame a paced whole letter
+    // reaches it, it is gone. The letter then promised N roots and carried
+    // fewer: the bridge refused it ("root 990 of 1000 has no marker after
+    // it") and the session ended (measured 2026-11-19: ten bait items that
+    // deleted themselves in the frame of a stand load). Nothing that is
+    // leaving goes into a letter as a root.
     void Add(EntityAI top)
     {
-        if (top && m_Add.Find(top) < 0)
+        if (!top || top.IsSetForDeletion())
+            return;
+        if (m_Add.Find(top) < 0)
         {
             m_Add.Insert(top);
             m_Row.Insert(-1);
@@ -442,7 +453,8 @@ class OZS_Letter
 
     void AddAt(EntityAI top, int row, int col)
     {
-        if (!top || m_Add.Find(top) >= 0)
+        // Not a root on its way out either; see Add.
+        if (!top || top.IsSetForDeletion() || m_Add.Find(top) >= 0)
             return;
         m_Add.Insert(top);
         m_Row.Insert(row);
@@ -528,12 +540,21 @@ class OZS_Letter
             int pos = m_Rewrite.Get(i);
             if (pos < 0 || pos >= order.Count() || !order.Get(pos))
                 continue;
+            // A root on its way out has no body to write: Flatten leaves it
+            // out, and the file would carry a root of nothing. Its leaving
+            // is a drop of its own (Left), not a rewrite (see Add).
+            if (order.Get(pos).IsSetForDeletion())
+                continue;
             at.Insert(pos);
             blobs.Insert(order.Get(pos));
         }
         int rewrites = blobs.Count();
         for (int a = 0; a < m_Add.Count(); a++)
             blobs.Insert(m_Add.Get(a));
+        // Everything it was to rewrite is leaving and nothing else changed:
+        // there is no turn to write, the same answer as an empty letter.
+        if (blobs.Count() == 0 && m_Drop.Count() == 0)
+            return false;
         int entities = 0;
         for (int c = 0; c < blobs.Count(); c++)
             entities = entities + OZS_Records.CountTree(blobs.Get(c));
@@ -678,6 +699,10 @@ class OZS_WholeJob
     float m_WorkMs;
     bool m_Failed;
     string m_Why;
+    // A root left the box between Begin and its turn to be written. The file
+    // already promised it in its header, so the job stops rather than post
+    // a letter the bridge refuses; the session writes the box again.
+    bool m_Vanished;
 
     void OZS_WholeJob(OZS_Session s, OZS_Letter letter, string note, bool closing)
     {
@@ -692,6 +717,7 @@ class OZS_WholeJob
         m_WorkMs = 0;
         m_Failed = false;
         m_Why = "";
+        m_Vanished = false;
     }
 
     // Counts what there is and opens the file. False, with the reason in
@@ -731,7 +757,18 @@ class OZS_WholeJob
         {
             // The cell each root is to stand in travels by the letter's own
             // index, which m_Blobs keeps (Add never inserts a null).
-            m_Writer.WriteRoot(m_Blobs.Get(m_Next), m_Letter.RowAt(m_Next), m_Letter.ColAt(m_Next));
+            EntityAI root = m_Blobs.Get(m_Next);
+            // GONE SINCE BEGIN. The writer says nothing for a null root -- no
+            // body, no marker -- and Flatten leaves out one set for deletion,
+            // so the file would carry fewer roots than its header promises.
+            if (!root || root.IsSetForDeletion())
+            {
+                m_Failed = true;
+                m_Vanished = true;
+                m_Why = "root " + m_Next.ToString() + " of " + m_Blobs.Count().ToString() + " left the box while the record was being written";
+                break;
+            }
+            m_Writer.WriteRoot(root, m_Letter.RowAt(m_Next), m_Letter.ColAt(m_Next));
             m_Next++;
             now = GetGame().GetTickTime();
             if (now - frameStart >= budgetSec)
@@ -739,6 +776,8 @@ class OZS_WholeJob
         }
         m_Frames++;
         m_WorkMs = m_WorkMs + (now - frameStart) * 1000;
+        if (m_Failed)
+            return true;
         if (m_Writer && m_Next < m_Blobs.Count())
             return false;
         if (m_Writer)
