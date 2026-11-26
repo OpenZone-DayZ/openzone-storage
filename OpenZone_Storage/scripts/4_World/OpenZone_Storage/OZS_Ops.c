@@ -49,6 +49,11 @@ class OZS_Ops
         }
         if (op == OZS_Const.OP_XSWAP)
         {
+            // The player's item goes in, so it may first wait with its
+            // devices switched off (OZS_Quiet); the whole exchange then runs
+            // as one, as it always did.
+            if (OZS_Quiet.Hold(s, w, op, handle, other, netLow, netHigh, lt, slot, row, col, flip))
+                return;
             // The one inside is named by handle, the one outside by network
             // id -- which is why this cannot ride on OP_SWAP's two handles.
             OZS_Boundary.Across(s, w, handle, netLow, netHigh);
@@ -61,6 +66,10 @@ class OZS_Ops
         }
         if (op == OZS_Const.OP_IN)
         {
+            // A working device anywhere in the item: switched off, and the
+            // operation waits before it crosses (OZS_Quiet).
+            if (OZS_Quiet.Hold(s, w, op, handle, other, netLow, netHigh, lt, slot, row, col, flip))
+                return;
             // Coming IN, the item is the player's own and announced, so it is
             // named by its NETWORK id; `other` is the container inside the box
             // it is going into, 0 being the box itself.

@@ -50,6 +50,19 @@ class OZS_Settings : OZ_ConfigBase
     // end of that frame.
     int ReleaseDeletesPerFrame;
     bool DebugLog;
+    // SWITCHED OFF BEFORE IT GOES IN (owner, 2026-11-26). An item put into the
+    // box with a working device anywhere in it -- a radio in the hands, a
+    // torch in a backpack's pocket -- has that device switched off on the
+    // server first, waits this many milliseconds with nothing else done, and
+    // only then crosses: the clients take it off the network a whole
+    // synchronisation after they saw it go quiet. A radio taken off the network
+    // while it still works stays in the game client's own list of radios as a
+    // dangling entry, and the player then hears themselves on it until they
+    // reconnect -- a fault of the game, not of a mod (2026-11-26). The device
+    // is switched on again the moment the clients no longer know the item, so
+    // it lies in the box, and comes out, the way it went in (OZS_Quiet).
+    // 0 turns the wait off: items go in at once, as before 2026-11-26.
+    int SwitchOffWaitMs;
 
     // WHAT WENT ON 2026-09-26, with the old scheme: CloseFrameBudgetMs and
     // CloseDeletesPerFrame paced a close job that captured a placed box's
@@ -66,7 +79,7 @@ class OZS_Settings : OZ_ConfigBase
 
     override int LatestVersion()
     {
-        return 7;
+        return 8;
     }
 
     override void LoadDefaults()
@@ -97,6 +110,13 @@ class OZS_Settings : OZ_ConfigBase
         DebugLog = false;
         FakePingMs = 0;
         WaitForRecord = false;
+        // One second: the switch-off reaches a client within one network
+        // update (a few hundred milliseconds at a real ping) and the client
+        // then needs a frame of its own to drop the radio from its list. A
+        // second covers both with room, and is still a pause a player reads
+        // as the item settling rather than as lag (owner, 2026-11-26: "about
+        // a second").
+        SwitchOffWaitMs = 1000;
     }
 
     // A missing number reads as zero rather than as a default, so a field a
@@ -128,6 +148,12 @@ class OZS_Settings : OZ_ConfigBase
             ReleaseDeletesPerFrame = 50;
             if (ProxyIdleSeconds == 20)
                 ProxyIdleSeconds = 300;
+        }
+        if (from < 8)
+        {
+            // v7 -> v8 (2026-11-26): working devices are switched off before
+            // they go into the box, and wait this long.
+            SwitchOffWaitMs = 1000;
         }
         Version = LatestVersion();
         return true;
@@ -180,6 +206,14 @@ class OZS_Settings : OZ_ConfigBase
             ReleaseDeletesPerFrame = 50;
             warnings++;
         }
+        if (SwitchOffWaitMs < 0 || SwitchOffWaitMs > 10000)
+        {
+            OZ_Log.Warn("storage settings: SwitchOffWaitMs " + SwitchOffWaitMs + " is outside 0..10000, using 1000");
+            SwitchOffWaitMs = 1000;
+            warnings++;
+        }
+        if (SwitchOffWaitMs == 0)
+            OZ_Log.Warn("storage settings: SwitchOffWaitMs is 0 -- a working radio put into a box can leave its owner hearing themselves until they reconnect");
     }
 
     // Defaults until Load() ran (the client never loads the file and never
@@ -205,6 +239,7 @@ class OZS_Settings : OZ_ConfigBase
         s = s + " proxy=" + s_Inst.ProxyRowsPerMessage + "x" + s_Inst.ProxyMessagesPerFrame + "/frame idle=" + s_Inst.ProxyIdleSeconds + "s";
         s = s + " release=" + s_Inst.ReleaseDeletesPerFrame + "/frame";
         s = s + " wait_for_record=" + s_Inst.WaitForRecord + " fake_ping=" + s_Inst.FakePingMs + "ms";
+        s = s + " switch_off_wait=" + s_Inst.SwitchOffWaitMs + "ms";
         OZ_Log.Info(s);
     }
 }

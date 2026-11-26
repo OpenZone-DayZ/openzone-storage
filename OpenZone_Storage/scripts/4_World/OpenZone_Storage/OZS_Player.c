@@ -24,7 +24,12 @@ modded class PlayerBase
     override void OnDisconnect()
     {
         if (GetGame() && GetGame().IsServer())
+        {
+            // Before the save: a device switched off for a deposit that will
+            // now never run goes on again in this inventory (OZS_Quiet).
+            OZS_Proxies.Get().LetQuietGoOf(this, "disconnected");
             OZS_Proxies.Get().DropPlayer(GetIdentity(), "disconnected");
+        }
         super.OnDisconnect();
     }
 
@@ -357,7 +362,10 @@ modded class PlayerBase
     override void EEKilled(Object killer)
     {
         if (GetGame() && GetGame().IsServer())
+        {
+            OZS_Proxies.Get().LetQuietGoOf(this, "died");
             OZS_Proxies.Get().DropPlayer(GetIdentity(), "died");
+        }
         super.EEKilled(killer);
     }
 }

@@ -109,7 +109,13 @@ always closed and empty.
   inside that time gets it at once), `ReleaseDeletesPerFrame` 50 (how many of its
   entities are deleted per frame when it is let go or emptied for a sort), `WaitForRecord`
   (off: the item is handed over before the bridge has confirmed the turn; on: one round
-  trip per take-out and nothing can be duplicated), `FakePingMs` (stand only), `DebugLog`.
+  trip per take-out and nothing can be duplicated), `SwitchOffWaitMs` 1000 (an item put
+  in with a working device anywhere in it -- a radio, a torch, a PDA's radio board -- has
+  that device switched off first and goes in this much later, so no game client is left
+  holding a working radio that has vanished, the fault that made a player hear themselves
+  until they reconnected; the device is switched on again as soon as the item is in, so it
+  lies in the box and comes out as it went in; moving the item or switching it on in the
+  wait calls the deposit off; 0 turns the wait off), `FakePingMs` (stand only), `DebugLog`.
 - `$profile:OpenZone/Storage/xchg/<box id>-<stamp>-<serial>.bin` -- the wire: one file per
   turn, handed to the bridge by name and read into SQL; and a per-box cache, `<box id>.bin`
   in the same folder, that the bridge alone writes and deletes and the engine reads when

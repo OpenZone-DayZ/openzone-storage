@@ -113,6 +113,32 @@ class OZS_Proxies
             m_Sessions.Get(i).Leave(who, cause);
     }
 
+    // A deposit waiting switched off for this item, for one inside it or for
+    // one around it -- in ANY box: a player may have two open side by side
+    // (OZS_Quiet.Hold).
+    bool Holding(EntityAI e)
+    {
+        for (int i = 0; i < m_Sessions.Count(); i++)
+        {
+            if (m_Sessions.Get(i).Holding(e))
+                return true;
+        }
+        return false;
+    }
+
+    // THE PLAYER IS LEAVING THE WORLD WITH A DEPOSIT STILL WAITING: whatever
+    // it switched off in their inventory is switched on again NOW, before the
+    // character is saved. Asked by the player entity rather than by identity,
+    // because the identity is already gone when OnDisconnect runs
+    // (OZS_Player), and DropPlayer, which needs it, then finds nobody.
+    void LetQuietGoOf(Man player, string cause)
+    {
+        if (!player)
+            return;
+        for (int i = 0; i < m_Sessions.Count(); i++)
+            m_Sessions.Get(i).LetQuietGoOf(player, cause);
+    }
+
     void OnFrame(float timeslice)
     {
         // The authorities being let go, a few deletions a frame -- before the
@@ -308,6 +334,9 @@ class OZS_Waiting
     // the client acted on, and when the operation is due to run.
     int m_Version;
     float m_Due;
+    // A deposit that has waited switched off and then found a turn on the
+    // wire (OZS_Quiet): it runs as held, and is not held a second time.
+    ref OZS_Quiet m_Quiet;
 
     void OZS_Waiting(string uid, int op, int handle, int other, int netLow, int netHigh, int lt, int slot, int row, int col, int flip)
     {
@@ -354,6 +383,9 @@ class OZS_Session
     // Operations the stand's fake ping is holding back (FakePingMs); each
     // knows when it is due. Empty on a real server.
     ref array<ref OZS_Waiting> m_Delayed;
+    // Deposits waiting with their devices switched off (OZS_Quiet), each
+    // until its m_Due. Nothing in them has happened yet.
+    ref array<ref OZS_Quiet> m_Quiet;
     // The closing write: `m_Closing` means End is waiting for the wire, and
     // `m_Wrote` that the record has already been told what the box holds.
     bool m_Closing;
@@ -391,6 +423,7 @@ class OZS_Session
         m_Watchers = new array<ref OZS_Watcher>();
         m_Waiting = new array<ref OZS_Waiting>();
         m_Delayed = new array<ref OZS_Waiting>();
+        m_Quiet = new array<ref OZS_Quiet>();
         m_Compromised = false;
         m_Version = 0;
         m_Empty = 0;
@@ -485,6 +518,10 @@ class OZS_Session
     void Leave(PlayerIdentity who, string cause)
     {
         string uid = OZS_Controller.UidOfIdentity(who);
+        // Their deposits waiting switched off can no longer run: the devices
+        // go on again now, while the player -- and their save -- still has
+        // them (OZS_Quiet).
+        LetQuietGo(uid, cause);
         for (int i = m_Watchers.Count() - 1; i >= 0; i--)
         {
             if (m_Watchers.Get(i).m_Uid != uid)
@@ -512,6 +549,7 @@ class OZS_Session
     void OnFillFailed(string why)
     {
         OZ_Log.Warn("storage: proxy: box " + m_Id + " could not be filled (" + why + "); " + m_Watchers.Count().ToString() + " watcher(s) are sent away");
+        LetQuietGo("", "the box could not be filled");
         for (int i = m_Watchers.Count() - 1; i >= 0; i--)
         {
             m_Watchers.Get(i).No(0, "#STR_OZS_OPEN_FAILED", m_Version);
@@ -599,6 +637,28 @@ class OZS_Session
             if (m_Ended)
                 return;
         }
+        // Deposits that have waited switched off long enough (OZS_Quiet), in
+        // the order they began.
+        while (m_Quiet.Count() > 0)
+        {
+            float now = GetGame().GetTickTime();
+            int due = -1;
+            for (int qi = 0; qi < m_Quiet.Count(); qi++)
+            {
+                if (m_Quiet.Get(qi).m_Due <= now)
+                {
+                    due = qi;
+                    break;
+                }
+            }
+            if (due < 0)
+                break;
+            OZS_Quiet ready = m_Quiet.Get(due);
+            m_Quiet.RemoveOrdered(due);
+            RunQuiet(ready);
+            if (m_Ended)
+                return;
+        }
         for (int i = m_Watchers.Count() - 1; i >= 0; i--)
         {
             OZS_Watcher w = m_Watchers.Get(i);
@@ -606,6 +666,7 @@ class OZS_Session
             if (!man)
             {
                 OZ_Log.Info("storage: proxy: " + w.m_Uid + " is no longer on the server; " + m_Id + " lets them go");
+                LetQuietGo(w.m_Uid, "no longer on the server");
                 m_Watchers.RemoveOrdered(i);
                 continue;
             }
@@ -618,6 +679,7 @@ class OZS_Session
             if (!Near(man, m_Spot))
             {
                 OZ_Log.Info("storage: proxy: " + w.m_Uid + " walked away from " + m_Id + "; they are let go");
+                LetQuietGo(w.m_Uid, "walked away");
                 w.Gone();
                 m_Watchers.RemoveOrdered(i);
                 continue;
@@ -661,6 +723,10 @@ class OZS_Session
     {
         if (m_Ended)
             return;
+        // NO DEPOSIT WAITING SWITCHED OFF OUTLIVES ITS SESSION: whoever ends
+        // it -- the last watcher gone, an admin's close, the mission stopping
+        // -- the devices go on again, in the players' hands (OZS_Quiet).
+        LetQuietGo("", "the session is ending");
         // WAIT FOR THE WIRE, AND FOR A WRITE ALREADY RUNNING. A closing write
         // while a turn is still in flight is two writers on one record; the
         // queue exists so there is never more than one, and this is the last
@@ -1432,6 +1498,9 @@ class OZS_Session
         OZ_Log.Error("storage: proxy: session " + m_Id + " ends: " + why);
         for (int i = 0; i < m_Watchers.Count(); i++)
             m_Watchers.Get(i).No(0, "#STR_OZ_ERR_NO_BRIDGE", m_Version);
+        // A deposit waiting switched off never happened either, but it did
+        // switch something off: on again first, then dropped with the rest.
+        LetQuietGo("", "the session failed");
         // Nothing waiting ever happened, so there is nothing to undo and
         // nothing owed to the record -- they are simply dropped.
         m_Waiting.Clear();
@@ -1547,6 +1616,116 @@ class OZS_Session
         OZS_Ops.Run(this, w, op, handle, other, netLow, netHigh, lt, slot, row, col, flip);
     }
 
+    // ---- deposits waiting switched off (OZS_Quiet) -------------------------
+
+    // The wait is over. The operation runs now -- through the same gate as
+    // any other: a turn on the wire makes it wait in the queue, still switched
+    // off, and it runs when the bridge has answered.
+    protected void RunQuiet(OZS_Quiet q)
+    {
+        OZS_Watcher w = WatcherOfUid(q.m_Uid);
+        if (!w)
+        {
+            q.Restore();
+            return;
+        }
+        if (!m_Auth || m_Auth.OZS_GetState() != OZS_Const.STATE_OPEN)
+        {
+            q.Restore();
+            w.No(q.m_Handle, "the box is not ready", m_Version);
+            return;
+        }
+        if (m_Flying > 0 || m_Whole)
+        {
+            if (m_Waiting.Count() >= OZS_Const.MAX_WAITING)
+            {
+                q.Restore();
+                w.No(q.m_Handle, "stale", m_Version);
+                w.Restart();
+                return;
+            }
+            OZS_Waiting held = new OZS_Waiting(q.m_Uid, q.m_Op, q.m_Handle, q.m_Other, q.m_NetLow, q.m_NetHigh, q.m_Lt, q.m_Slot, q.m_Row, q.m_Col, q.m_Flip);
+            held.m_Quiet = q;
+            m_Waiting.Insert(held);
+            return;
+        }
+        OZS_Quiet.RunHeld(this, w, q);
+    }
+
+    // A deposit of this item, of one inside it or of one around it is waiting
+    // here: in the wait itself, or in the queue behind a turn on the wire.
+    bool Holding(EntityAI e)
+    {
+        for (int i = 0; i < m_Quiet.Count(); i++)
+        {
+            if (m_Quiet.Get(i).Overlaps(e))
+                return true;
+        }
+        for (int k = 0; k < m_Waiting.Count(); k++)
+        {
+            OZS_Waiting wt = m_Waiting.Get(k);
+            if (wt.m_Quiet && wt.m_Quiet.Overlaps(e))
+                return true;
+        }
+        return false;
+    }
+
+    // Every waiting deposit of one player ("" for everybody's) is called off:
+    // its devices go on again, and it is dropped -- nothing of it happened.
+    void LetQuietGo(string uid, string cause)
+    {
+        int n = 0;
+        for (int i = m_Quiet.Count() - 1; i >= 0; i--)
+        {
+            OZS_Quiet q = m_Quiet.Get(i);
+            if (uid != "" && q.m_Uid != uid)
+                continue;
+            q.Restore();
+            m_Quiet.RemoveOrdered(i);
+            n++;
+        }
+        for (int k = m_Waiting.Count() - 1; k >= 0; k--)
+        {
+            OZS_Waiting wt = m_Waiting.Get(k);
+            if (!wt.m_Quiet)
+                continue;
+            if (uid != "" && wt.m_Uid != uid)
+                continue;
+            wt.m_Quiet.Restore();
+            m_Waiting.RemoveOrdered(k);
+            n++;
+        }
+        if (n > 0)
+            OZ_Log.Info("storage: proxy: box " + m_Id + ": " + n.ToString() + " deposit(s) waiting switched off called off (" + cause + "); their devices are switched on again");
+    }
+
+    // The same for whatever is in this player's inventory, found by the
+    // player entity (see OZS_Proxies.LetQuietGoOf).
+    void LetQuietGoOf(Man player, string cause)
+    {
+        int n = 0;
+        for (int i = m_Quiet.Count() - 1; i >= 0; i--)
+        {
+            OZS_Quiet q = m_Quiet.Get(i);
+            if (!q.CarriedBy(player))
+                continue;
+            q.Restore();
+            m_Quiet.RemoveOrdered(i);
+            n++;
+        }
+        for (int k = m_Waiting.Count() - 1; k >= 0; k--)
+        {
+            OZS_Waiting wt = m_Waiting.Get(k);
+            if (!wt.m_Quiet || !wt.m_Quiet.CarriedBy(player))
+                continue;
+            wt.m_Quiet.Restore();
+            m_Waiting.RemoveOrdered(k);
+            n++;
+        }
+        if (n > 0)
+            OZ_Log.Info("storage: proxy: box " + m_Id + ": " + n.ToString() + " deposit(s) waiting switched off called off (" + cause + "); their devices are switched on again");
+    }
+
     // The next operation that was waiting for the wire, if the wire is free.
     // One at a time on purpose: running the whole queue here would put every
     // one of its letters in flight at once, which is the thing being avoided.
@@ -1561,9 +1740,17 @@ class OZS_Session
             OZS_Watcher w = WatcherOfUid(next.m_Uid);
             // The player stopped looking while their turn waited. Nothing has
             // happened yet, so there is nothing to undo -- the next one goes.
+            // (A deposit that waited switched off is switched on again.)
             if (!w)
+            {
+                if (next.m_Quiet)
+                    next.m_Quiet.Restore();
                 continue;
-            OZS_Ops.Run(this, w, next.m_Op, next.m_Handle, next.m_Other, next.m_NetLow, next.m_NetHigh, next.m_Lt, next.m_Slot, next.m_Row, next.m_Col, next.m_Flip);
+            }
+            if (next.m_Quiet)
+                OZS_Quiet.RunHeld(this, w, next.m_Quiet);
+            else
+                OZS_Ops.Run(this, w, next.m_Op, next.m_Handle, next.m_Other, next.m_NetLow, next.m_NetHigh, next.m_Lt, next.m_Slot, next.m_Row, next.m_Col, next.m_Flip);
             // A REFUSED OPERATION POSTS NO LETTER, so the wire is still free
             // and nothing will call back to drain the rest. Whoever is behind
             // it would wait for an answer that is never coming, which is a box

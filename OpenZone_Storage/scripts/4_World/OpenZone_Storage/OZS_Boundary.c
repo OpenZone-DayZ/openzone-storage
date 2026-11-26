@@ -10,6 +10,8 @@
 //
 //   box -> player   move it, then RemoteObjectTreeCreate  (announce it)
 //   player -> box   RemoteObjectTreeDelete, then move it  (unannounce it)
+//                   -- after a short wait with its working devices switched
+//                   off, when it has any (OZS_Quiet, owner 2026-11-26)
 //
 // Blob, attachments, nested cargo cross for free, because nothing is captured
 // and nothing is recreated. Neither direction can duplicate or lose an item
@@ -200,7 +202,9 @@ class OZS_Boundary
     //
     // Vanilla's own rule is kept: each item takes the other's exact place,
     // not a place the box chose (owner, 2026-09-25).
-    static void Across(OZS_Session s, OZS_Watcher w, int handle, int netLow, int netHigh)
+    // `quiet` is the wait that switched the player's item's devices off
+    // (OZS_Quiet), when there was one; it goes on to In.
+    static void Across(OZS_Session s, OZS_Watcher w, int handle, int netLow, int netHigh, OZS_Quiet quiet = null)
     {
         // THE THREE STEPS WRITE ONE LETTER. Posted as three they were three
         // concurrent requests, and the bridge applying the drop of a position
@@ -208,11 +212,11 @@ class OZS_Boundary
         // OZS_Session.m_Batch. Whatever the steps below did, the letter goes
         // out once, at the end, on every path out of them.
         s.BeginBatch();
-        AcrossSteps(s, w, handle, netLow, netHigh);
+        AcrossSteps(s, w, handle, netLow, netHigh, quiet);
         s.EndBatch();
     }
 
-    protected static void AcrossSteps(OZS_Session s, OZS_Watcher w, int handle, int netLow, int netHigh)
+    protected static void AcrossSteps(OZS_Session s, OZS_Watcher w, int handle, int netLow, int netHigh, OZS_Quiet quiet)
     {
         EntityAI inside = OZS_Authority.ByHandle(s.m_Auth, handle);
         if (!inside)
@@ -351,7 +355,7 @@ class OZS_Boundary
 
         // 2. THE PLAYER'S ITEM COMES IN, to the place just vacated: the cell,
         //    or the hook.
-        In(s, w, netLow, netHigh, 0, there.GetType(), there.GetSlot(), there.GetRow(), there.GetCol(), thereFlip);
+        In(s, w, netLow, netHigh, 0, there.GetType(), there.GetSlot(), there.GetRow(), there.GetCol(), thereFlip, quiet);
         if (mine.GetHierarchyParent() != s.m_Auth)
         {
             OZ_Log.Dbg("storage: proxy: across: the box did not take " + mine.GetType() + "; " + inside.GetType() + " goes back");
@@ -381,7 +385,9 @@ class OZS_Boundary
         Out(s, w, handle, low, high, here.GetType(), here.GetSlot(), here.GetRow(), here.GetCol(), hereFlip);
     }
 
-    static void In(OZS_Session s, OZS_Watcher w, int netLow, int netHigh, int into, int lt, int slot, int row, int col, int flip)
+    // `quiet`: the wait that switched this item's working devices off a
+    // moment ago (OZS_Quiet), or null when nothing in it was working.
+    static void In(OZS_Session s, OZS_Watcher w, int netLow, int netHigh, int into, int lt, int slot, int row, int col, int flip, OZS_Quiet quiet = null)
     {
         PlayerBase player = PlayerBase.Cast(w.Player());
         if (!player)
@@ -505,6 +511,15 @@ class OZS_Boundary
         // 1. Off the network first: every client stops knowing this item,
         //    including the one whose player is holding it.
         GetGame().RemoteObjectTreeDelete(e);
+
+        // 1a. AND WHAT WAS SWITCHED OFF FOR IT, ON AGAIN (OZS_Quiet). The
+        //     clients saw it stop a whole wait ago and no longer know the
+        //     item, so none of them is left holding a working radio that is
+        //     gone. Here, before the move and the record: the item goes into
+        //     the box, and into its record, exactly as the player had it --
+        //     and if the move below fails, it is announced again as it was.
+        if (quiet)
+            quiet.Restore();
 
         // 2. The move. Now it is in the box and in nobody's save.
         InventoryLocation src = new InventoryLocation();

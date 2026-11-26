@@ -176,10 +176,53 @@ modded class DZMCP_BridgeCore
                 bool wantWait = v.ToInt() != 0;
                 st.WaitForRecord = wantWait;
             }
+            // `quiet` is SwitchOffWaitMs (2026-11-26, OZS_Quiet): a long one
+            // makes the wait wide enough to disconnect or stop in.
+            v = OZS_Arg(args, "quiet", "");
+            if (v != "")
+                st.SwitchOffWaitMs = v.ToInt();
             detail = "rate=" + st.OpenItemsPerSecond;
             detail = detail + " proxy=" + st.ProxyRowsPerMessage + "x" + st.ProxyMessagesPerFrame + "/frame idle=" + st.ProxyIdleSeconds + "s";
             detail = detail + " release=" + st.ReleaseDeletesPerFrame + "/frame";
             detail = detail + " ping=" + st.FakePingMs + "ms wait_for_record=" + st.WaitForRecord;
+            detail = detail + " switch_off_wait=" + st.SwitchOffWaitMs + "ms";
+            return true;
+        }
+
+        if (op == "air")
+        {
+            // STAND ONLY (2026-11-26, OZS_Quiet): a transmitter with no energy
+            // manager of its own -- a PDA's radio board -- switched on or off
+            // straight through the engine, the way the mod that owns it does.
+            //   op=air cls=<class> on=1|0
+            string airCls = OZS_Arg(args, "cls", "OZ_Module_Radio");
+            bool airOn = OZS_Arg(args, "on", "1") == "1";
+            array<Man> airMen = new array<Man>();
+            GetGame().GetPlayers(airMen);
+            if (airMen.Count() == 0)
+            {
+                detail = "nobody is connected";
+                return false;
+            }
+            array<EntityAI> airAll = new array<EntityAI>();
+            airMen.Get(0).GetInventory().EnumerateInventory(InventoryTraversalType.PREORDER, airAll);
+            ItemTransmitter airT = null;
+            for (int ari = 0; ari < airAll.Count(); ari++)
+            {
+                if (airAll.Get(ari) && airAll.Get(ari).GetType() == airCls)
+                {
+                    airT = ItemTransmitter.Cast(airAll.Get(ari));
+                    break;
+                }
+            }
+            if (!airT)
+            {
+                detail = "the player has no transmitter " + airCls;
+                return false;
+            }
+            airT.SwitchOn(airOn);
+            airT.EnableReceive(airOn);
+            detail = airCls + " on=" + airT.IsOn().ToString() + " receiving=" + airT.IsReceiving().ToString();
             return true;
         }
 
@@ -669,6 +712,44 @@ modded class DZMCP_BridgeCore
                 }
                 return true;
             }
+            if (pxDo == "openstash")
+            {
+                // STAND ONLY (2026-11-26): the first player's own stash at the
+                // nearest locker, opened the way the client's message opens it
+                // (OZS_Proxies.OnWire) -- the answer names the stash's box id,
+                // which the other `do=` take as id=.
+                array<Man> osMen = new array<Man>();
+                GetGame().GetPlayers(osMen);
+                if (osMen.Count() == 0 || !osMen.Get(0).GetIdentity())
+                {
+                    detail = "nobody is connected";
+                    return false;
+                }
+                array<Object> osNear = new array<Object>();
+                GetGame().GetObjectsAtPosition(osMen.Get(0).GetPosition(), 10, osNear, null);
+                OZ_StashAnchor osRack = null;
+                for (int osi = 0; osi < osNear.Count(); osi++)
+                {
+                    osRack = OZ_StashAnchor.Cast(osNear.Get(osi));
+                    if (osRack)
+                        break;
+                }
+                if (!osRack)
+                {
+                    detail = "no stash locker within 10 m of the player";
+                    return false;
+                }
+                string osUid = OZS_Controller.UidOfIdentity(osMen.Get(0).GetIdentity());
+                string osId = OZS_Const.StashId(osRack.OZS_AnchorKey(), osUid);
+                string osWhy;
+                if (!OZS_Proxies.Get().Open(osId, "OZ_PersonalStash", osRack.GetPosition(), osMen.Get(0).GetIdentity(), osWhy))
+                {
+                    detail = "stash open refused: " + osWhy;
+                    return false;
+                }
+                detail = "stash session opening, id=" + osId + " -> " + OZS_Proxies.Get().Status();
+                return true;
+            }
             string pxId = OZS_Arg(args, "id", "");
             if (pxId == "")
             {
@@ -979,6 +1060,22 @@ modded class DZMCP_BridgeCore
                 EntityAI acrossItem = null;
                 if (acrossFrom == "hands")
                     acrossItem = acrossMe.GetHumanInventory().GetEntityInHands();
+                else if (OZS_Arg(args, "ground", "0") == "1")
+                {
+                    // `ground=1` (2026-11-26): the item of that class lying
+                    // loose within reach -- the exchange with the ground.
+                    array<Object> acrossNear = new array<Object>();
+                    GetGame().GetObjectsAtPosition(acrossMe.GetPosition(), UAMaxDistances.DEFAULT, acrossNear, null);
+                    for (int ani = 0; ani < acrossNear.Count(); ani++)
+                    {
+                        EntityAI acrossN = EntityAI.Cast(acrossNear.Get(ani));
+                        if (acrossN && acrossN.GetType() == acrossFrom && !acrossN.GetHierarchyParent())
+                        {
+                            acrossItem = acrossN;
+                            break;
+                        }
+                    }
+                }
                 else
                 {
                     array<EntityAI> acrossAll = new array<EntityAI>();
@@ -1067,12 +1164,95 @@ modded class DZMCP_BridgeCore
                 detail = "combine sent -> " + pxS.Status();
                 return true;
             }
+            if (pxDo == "stackin" || pxDo == "stackout")
+            {
+                // STAND ONLY (2026-11-26): the stack across the boundary, the
+                // box's stack by handle and the player's by class --
+                //   do=stackin|stackout id=<box> handle=N have=<class>
+                string stHave = OZS_Arg(args, "have", "");
+                PlayerBase stMe = PlayerBase.Cast(pxMen.Get(0));
+                EntityAI stMine = null;
+                array<EntityAI> stAll = new array<EntityAI>();
+                stMe.GetInventory().EnumerateInventory(InventoryTraversalType.PREORDER, stAll);
+                for (int sti = 0; sti < stAll.Count(); sti++)
+                {
+                    if (stAll.Get(sti) && stAll.Get(sti).GetType() == stHave)
+                    {
+                        stMine = stAll.Get(sti);
+                        break;
+                    }
+                }
+                if (!stMine)
+                {
+                    detail = "the player has no " + stHave;
+                    return false;
+                }
+                int stLow;
+                int stHigh;
+                stMine.GetNetworkID(stLow, stHigh);
+                int stOp = OZS_Const.OP_STACK_IN;
+                if (pxDo == "stackout")
+                    stOp = OZS_Const.OP_STACK_OUT;
+                pxS.Operate(pxWho, stOp, pxHandle, 0, stLow, stHigh, InventoryLocationType.CARGO, InventorySlots.INVALID, -1, -1, 0, pxS.m_Version);
+                detail = pxDo + " sent with " + stMine.GetType() + " -> " + pxS.Status();
+                return true;
+            }
             if (pxDo == "in")
             {
                 // The item is made in the player's hands first, exactly as one
                 // they picked up would be, and then named by its network id.
+                //
+                // `have=<class>` (2026-11-26) takes one the player ALREADY has
+                // instead -- in the hands, worn, in a pocket, or with
+                // `ground=1` lying within reach -- so an item switched on, or
+                // one with a working device inside, goes in as it is
+                // (OZS_Quiet). `have` also skips the state arguments.
                 string pxItem = OZS_Arg(args, "item", "BandageDressing");
-                EntityAI pxMade = EntityAI.Cast(pxMen.Get(0).GetHumanInventory().CreateInHands(pxItem));
+                string pxHave = OZS_Arg(args, "have", "");
+                EntityAI pxMade = null;
+                if (pxHave != "")
+                {
+                    PlayerBase pxMe = PlayerBase.Cast(pxMen.Get(0));
+                    if (OZS_Arg(args, "ground", "0") == "1")
+                    {
+                        array<Object> pxNear = new array<Object>();
+                        GetGame().GetObjectsAtPosition(pxMe.GetPosition(), UAMaxDistances.DEFAULT, pxNear, null);
+                        for (int pni = 0; pni < pxNear.Count(); pni++)
+                        {
+                            EntityAI pxN = EntityAI.Cast(pxNear.Get(pni));
+                            if (pxN && pxN.GetType() == pxHave && !pxN.GetHierarchyParent())
+                            {
+                                pxMade = pxN;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        array<EntityAI> pxAll = new array<EntityAI>();
+                        pxMe.GetInventory().EnumerateInventory(InventoryTraversalType.PREORDER, pxAll);
+                        for (int pai = 0; pai < pxAll.Count(); pai++)
+                        {
+                            if (pxAll.Get(pai) && pxAll.Get(pai).GetType() == pxHave)
+                            {
+                                pxMade = pxAll.Get(pai);
+                                break;
+                            }
+                        }
+                    }
+                    if (!pxMade)
+                    {
+                        detail = "the player has no " + pxHave;
+                        return false;
+                    }
+                    int pxHaveLow;
+                    int pxHaveHigh;
+                    pxMade.GetNetworkID(pxHaveLow, pxHaveHigh);
+                    pxS.Operate(pxWho, OZS_Const.OP_IN, 0, pxInto, pxHaveLow, pxHaveHigh, pxLt, pxSlotId, pxRow, pxCol, 0, pxS.m_Version);
+                    detail = "in sent for the player's own " + pxMade.GetType() + " netid " + pxMade.GetNetworkIDString() + " -> " + pxS.Status();
+                    return true;
+                }
+                pxMade = EntityAI.Cast(pxMen.Get(0).GetHumanInventory().CreateInHands(pxItem));
                 if (!pxMade)
                     pxMade = EntityAI.Cast(pxMen.Get(0).GetInventory().CreateInInventory(pxItem));
                 if (!pxMade)
@@ -1356,6 +1536,11 @@ modded class DZMCP_BridgeCore
                     InventoryLocation til = new InventoryLocation();
                     if (tn.GetInventory().GetCurrentInventoryLocation(til))
                         trow = trow + " lt " + til.GetType().ToString() + " " + til.GetRow().ToString() + "," + til.GetCol().ToString();
+                    // A device's switch and work (2026-11-26, OZS_Quiet): what
+                    // went in switched on must lie in the box switched on.
+                    ComponentEnergyManager tem = tn.GetCompEM();
+                    if (tem && !tem.IsPassive())
+                        trow = trow + " em on=" + tem.IsSwitchedOn().ToString() + " working=" + tem.IsWorking().ToString();
                     detail = detail + trow;
                 }
                 return true;
