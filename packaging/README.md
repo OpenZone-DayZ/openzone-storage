@@ -19,6 +19,10 @@ packaging/<Mod>.workshop.bbcode
 packaging/<Mod>/types-example.xml
                             an example economy entry for a mission's own types.xml;
                             copied into @Mod like every other file of the folder
+packaging/<Mod>.shot<N>.<en|uk>.jpg
+                            a picture of the item's screenshot strip on the Workshop
+                            (under 1 MB; an upload adds to the strip, a picture comes
+                            off only on the item's page)
 packaging/<Mod>.workshop.bbcode
                             the Workshop listing: the description the item's page
                             shows, English and Ukrainian in one field, Steam BBCode.
