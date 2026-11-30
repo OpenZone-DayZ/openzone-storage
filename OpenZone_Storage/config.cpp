@@ -36,7 +36,7 @@ class CfgPatches
         {
             "OZ_StorageBox_Small", "OZ_StorageBox_Medium", "OZ_StorageBox_Large", "OZ_StorageBox_Fridge",
             "OZ_StorageBoxKit_Small", "OZ_StorageBoxKit_Medium", "OZ_StorageBoxKit_Large", "OZ_StorageBoxKit_Fridge",
-            "OZ_StashAnchor", "OZ_PersonalStash"
+            "OZ_StashAnchor", "OZ_StashAnchorKit", "OZ_PersonalStash"
         };
         weapons[] = {};
         requiredVersion = 0.1;
@@ -296,9 +296,11 @@ class CfgVehicles
     //
     // ITS OWN MODEL SINCE 2026-10-05: a steel cabinet with two mesh doors,
     // 1.00 x 1.90 x 0.52 m -- the height of the vanilla locker_closed_v1 it
-    // wore until then. No hiddenSelections: an admin places the anchor, no
-    // kit's hologram ever projects it, and the mesh doors carry a second,
-    // tiled and alpha-cut texture that a whole-LOD "camo" would paint over.
+    // wore until then. No hiddenSelections: the mesh doors carry a second,
+    // tiled and alpha-cut texture that a whole-LOD "camo" painted with the
+    // atlas would cover. The model has such a "camo" since 2026-11-30, for
+    // the kit's hologram alone (OZ_StashAnchorKitPlacing, below), and this
+    // class leaves it undeclared.
     //
     // THE DOORS OPEN ON THE OPENING PLAYER'S CLIENT ONLY (OZ_StashAnchor.
     // OZS_ShowOpen, called by that client's own mirror): the server never
@@ -410,9 +412,10 @@ class CfgVehicles
         };
     };
 
-    // The kits a player carries and deploys into a box (OZS_Kit.c). Each has a
-    // "<kit>Placing" twin: the class the hologram projects, with the box's model
-    // and hologram material (Hologram reads them from the projection's class).
+    // The kits a player carries and deploys into a box -- or, the last of
+    // them, into a locker (OZS_Kit.c). Each has a "<kit>Placing" twin: the
+    // class the hologram projects, with the box's model and hologram material
+    // (Hologram reads them from the projection's class).
     // The CARRIED kit keeps a vanilla model -- a packed box is not the box --
     // and the twin wears the box's own, with its "camo" for the hologram to
     // repaint with <hologramMaterial>_deployable / _undeployable.rvmat.
@@ -492,6 +495,31 @@ class CfgVehicles
         scope = 1;
         displayName = "This is a hologram";
         model = "\OpenZone_Storage\models\fridge\ozs_fridge.p3d";
+        hiddenSelections[] = {"camo"};
+    };
+    // THE LOCKER FROM A KIT, AS A BOX IS (owner, 2026-11-30: "the same kit
+    // for placing as the other boxes have"). Until then only an admin's
+    // spawner put a locker into the world. The kit deploys the way every kit
+    // here does and becomes an OZ_StashAnchor where the hologram stood;
+    // everything a locker is -- the key from where it stands, the stashes
+    // under it, its id on the bridge's admin page -- is the locker's own, the
+    // same as for one an admin placed.
+    //
+    // Carried, it is the large kit (the sea chest, 8 x 5, 9 kg), as the
+    // fridge's is. The hologram is the locker itself, repainted through the
+    // "camo" selection its model carries for this alone.
+    class OZ_StashAnchorKit: OZ_StorageBoxKit_Large
+    {
+        displayName = "$STR_OZS_KIT_STASH";
+        descriptionShort = "$STR_OZS_KIT_STASH_DESC";
+        hologramMaterial = "ozs_locker";
+        hologramMaterialPath = "OpenZone_Storage\models\locker\data";
+    };
+    class OZ_StashAnchorKitPlacing: OZ_StashAnchorKit
+    {
+        scope = 1;
+        displayName = "This is a hologram";
+        model = "\OpenZone_Storage\models\locker\ozs_locker.p3d";
         hiddenSelections[] = {"camo"};
     };
 };

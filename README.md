@@ -10,11 +10,12 @@ also needs the OpenZone bridge running -- see Requirements.
 ## Status: on the Steam Workshop, built and measured on the stand
 
 Players get a box by deploying a **kit** from the hands (`OZ_StorageBoxKit_Small` /
-`_Medium` / `_Large`): choose placement, turn the hologram with the wheel, hold the action
-for ten seconds. Kits are not in the shipped economy --
+`_Medium` / `_Large` / `_Fridge`, and `OZ_StashAnchorKit` for the locker of the personal
+stash): choose placement, turn the hologram with the wheel, hold the action for ten
+seconds. Kits are not in the shipped economy --
 [packaging/OpenZone_Storage/types-example.xml](packaging/OpenZone_Storage/types-example.xml)
-lists all six classes at nominal 0 for a mission's own `types.xml`; an admin spawns or
-grants a kit. A box is shown to whoever presses its one action, and the session ends when
+lists the boxes and the kits, nine classes, at nominal 0 for a mission's own `types.xml`;
+an admin spawns or grants a kit. A box is shown to whoever presses its one action, and the session ends when
 the last of them closes the screen, walks off, leaves or dies -- nothing about it is on a
 timer. The inventory screen carries a **search bar** that shades
 every item whose name does not contain the text and keeps a container lit if anything
@@ -29,12 +30,16 @@ box.
 
 ### The personal stash
 
-An admin places a **locker** (`OZ_StashAnchor`) -- a placed item like a box, saved with the
+An admin places a **locker** (`OZ_StashAnchor`), or a player deploys one from a kit
+(`OZ_StashAnchorKit`) the way a box is deployed -- a placed item like a box, saved with the
 world and renewed to 45 days of lifetime on every boot: a steel cabinet with two mesh doors,
 which open only on the screen of the player whose stash is open -- everybody else sees a
 closed locker and a player gesturing at it.
 The boot letter lists every locker with the engine's id of the item, and one placed or
-removed later is announced as a box is, so the bridge's admin page names lockers by that id.
+removed later is announced as a box is, so the bridge's admin page names lockers by that id
+(and, for one deployed from a kit, who placed it). Stashes are keyed by where the locker
+stands, to the whole metre, so a locker placed anew on the spot of a lost one answers to
+the same stashes, and one placed anywhere else starts empty for everybody.
 The stash's container class, `OZ_PersonalStash`, is never placed: spawners list it as
 "Stash (session, do not place)", and one put into the world is a chest nothing can open.
 A player presses F on it and is shown a

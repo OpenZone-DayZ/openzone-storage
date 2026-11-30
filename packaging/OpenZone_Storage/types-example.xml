@@ -3,7 +3,9 @@
      mission's own types.xml (or a cfgeconomycore.xml include). Boxes are
      never spawned by the economy (nominal 0); their lifetime keeps a placed
      box from being cleaned up for 45 days without a visit. Kits are not
-     spawned either until the server owner decides where they come from. -->
+     spawned either until the server owner decides where they come from --
+     the last one, OZ_StashAnchorKit, becomes the locker of the personal
+     stash, which renews its own lifetime and needs no entry. -->
 <types>
     <type name="OZ_StorageBox_Small">
         <nominal>0</nominal>
@@ -79,6 +81,17 @@
         <category name="tools"/>
     </type>
     <type name="OZ_StorageBoxKit_Fridge">
+        <nominal>0</nominal>
+        <lifetime>14400</lifetime>
+        <restock>0</restock>
+        <min>0</min>
+        <quantmin>-1</quantmin>
+        <quantmax>-1</quantmax>
+        <cost>100</cost>
+        <flags count_in_cargo="1" count_in_hoarder="1" count_in_map="1" count_in_player="1" crafted="0" deloot="0"/>
+        <category name="tools"/>
+    </type>
+    <type name="OZ_StashAnchorKit">
         <nominal>0</nominal>
         <lifetime>14400</lifetime>
         <restock>0</restock>

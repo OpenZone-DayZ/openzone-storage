@@ -14,6 +14,9 @@
 // pocket it, and its health is a million. The key of a stash under it is
 // still where it STANDS (OZS_AnchorKey), so an anchor placed again on the
 // same whole metre after being lost finds every stash again.
+//
+// An admin's spawner places one, and since 2026-11-30 so does a player with
+// the kit (OZ_StashAnchorKit, OZS_Kit.c) -- the locker is the same either way.
 class OZ_StashAnchor : ItemBase
 {
     // The engine's own id of this item, as a box has one: what the bridge's
@@ -27,6 +30,30 @@ class OZ_StashAnchor : ItemBase
         if (m_OZS_Id == "" && GetGame() && GetGame().IsServer())
             m_OZS_Id = OZS_Store.PersistentIdOf(this);
         return m_OZS_Id;
+    }
+
+    // WHO PUT IT THERE, when a kit did (OZ_StashAnchorKit, 2026-11-30): the
+    // uid and the name the "placed" announcement carries to the bridge, whose
+    // admin page shows who placed a locker. Empty for one an admin's spawner
+    // made, as every locker was before the kit. Never saved: it is told once,
+    // the frame the locker appears (OZS_Controller.RegisterAnchor).
+    protected string m_OZS_PlacedByUid;
+    protected string m_OZS_PlacedByName;
+
+    void OZS_SetPlacedBy(string uid, string name)
+    {
+        m_OZS_PlacedByUid = uid;
+        m_OZS_PlacedByName = name;
+    }
+
+    string OZS_PlacedByUid()
+    {
+        return m_OZS_PlacedByUid;
+    }
+
+    string OZS_PlacedByName()
+    {
+        return m_OZS_PlacedByName;
     }
 
     // The opening the doors play, one of the two the model carries

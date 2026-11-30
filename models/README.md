@@ -77,8 +77,20 @@ shadow on the ground and inside the cabinet is a grid. More than half of the til
 which keeps a door solid from a distance instead of vanishing.
 
 **The collision** is one solid box of the closed cabinet: a door only one client sees open
-must not collide with anything. The locker has no `camo` selection: an admin places it, no
-kit's hologram projects it, and a whole-LOD `camo` would paint the atlas over the mesh.
+must not collide with anything.
+
+**`camo` is for the kit's hologram alone** (since 2026-11-30, when the locker got a kit of
+its own, `OZ_StashAnchorKit`). The hologram repaints a hidden selection and nothing else, so
+a projection without one is the plain opaque locker whether it can stand or not. The three
+visual LODs of the MLOD carry a whole-LOD `camo` over every point and face -- added by a
+script with the series' MLOD reader (`openzone-research/source/models/_kit/p3d.py`), which
+wrote the source back byte for byte except for the three new selections -- and `model.cfg`
+lists it in `sections[]`, the one line edited there by hand. Only
+`OZ_StashAnchorKitPlacing` declares it in `hiddenSelections[]`; the placed locker does not,
+so its two textures, the atlas and the alpha-cut mesh, are drawn as before (seen on the
+stand before and after the rebuild). The hologram materials are
+`data/ozs_locker_deployable.rvmat` and `_undeployable.rvmat`, the boxes' shared template
+with the locker's normal and specular maps.
 
 ## Building
 

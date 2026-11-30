@@ -384,6 +384,10 @@ button** and a **live search**. Built and measured:
   contact point is closer than 1 m or farther than 2 m from the player -- the camera must
   aim at the ground about a metre and a half ahead; bushes and walls refuse it too, like any
   vanilla kit. No recipe and no economy entry yet (`types-example.xml`, shipped in the mod folder from `packaging/`).
+  *Since 2026-11-30* the locker of the personal stash has a kit too, `OZ_StashAnchorKit`
+  (the large kit's look, size and weight; `OZS_Placed` is the one step a kit overrides: a box
+  is announced by its kit, a locker by `OZS_Controller.RegisterAnchor` a frame later, the kit
+  only telling it who placed it). Record: `docs/measurements/2026-11-30/`.
 - **Sort** (`OZS_Sorter.c`): a close whose records carry a new layout -- cargo roots ordered
   by display name, class and quantity (fullest first), packed row by row with the items'
   own sizes -- followed by a reopen; the requester keeps their screen open and watches the

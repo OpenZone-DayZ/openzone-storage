@@ -29,6 +29,9 @@ class OZS_Controller
     // (owner, 2026-09-27: "show the id of the anchor"), so the boot letter
     // lists them and one placed into a running world is announced.
     protected ref array<OZ_StashAnchor> m_Anchors;
+    // Lockers that appeared after the boot exchange and are announced on the
+    // next OnFrame, from where they stand by then (RegisterAnchor).
+    protected ref array<OZ_StashAnchor> m_AnchorNews;
     protected ref array<ref OZS_OpenJob> m_OpenJobs;
     // The world's persistent entities load a few frames after
     // OnMissionStart (measured 2026-09-16), so the boot exchange waits.
@@ -69,6 +72,7 @@ class OZS_Controller
     {
         m_Boxes = new array<OZ_StorageBox>();
         m_Anchors = new array<OZ_StashAnchor>();
+        m_AnchorNews = new array<OZ_StashAnchor>();
         m_OpenJobs = new array<ref OZS_OpenJob>();
         m_SummaryDue = -1;
         m_BootDone = false;
@@ -122,8 +126,16 @@ class OZS_Controller
     }
 
     // A locker, at its EEInit. Before the boot exchange the letter lists it;
-    // after, it is news -- an admin placed a locker into a running world --
-    // and is announced as a box is by its kit.
+    // after, it is news -- an admin or a player with the kit placed a locker
+    // into a running world -- and is announced as a box is by its kit.
+    //
+    // NOT FROM HERE BUT FROM THE NEXT OnFrame (2026-11-30, with the kit): the
+    // key is where the locker stands, and whoever made it may not have put
+    // it there yet. The kit creates it at the kit's own position, in the
+    // player's hands, and moves it to the hologram's after, as vanilla's kits
+    // do; announced at once, it went to the bridge under the key of the spot
+    // in the hands, and the bridge keeps a locker by that key. A frame later
+    // it stands where it was put, and the kit has said who put it there.
     void RegisterAnchor(OZ_StashAnchor a)
     {
         if (m_Anchors.Find(a) >= 0)
@@ -131,16 +143,50 @@ class OZS_Controller
         m_Anchors.Insert(a);
         if (!m_BootDone)
             return;
-        string id = a.OZS_GetId();
-        OZ_Log.Info("storage: locker " + id + " placed at " + a.GetPosition().ToString(false) + " (key " + a.OZS_AnchorKey() + ")");
-        OZS_Audit.Log("placed", id, "", "", a.GetType(), 0, -1, -1, a.OZS_AnchorKey(), a.GetPosition().ToString(false));
+        if (m_AnchorNews.Find(a) < 0)
+            m_AnchorNews.Insert(a);
     }
 
     void UnregisterAnchor(OZ_StashAnchor a)
     {
+        // Gone within the frame it came: its placement is told before the
+        // removal EEDelete is about to tell, so the bridge hears both.
+        int news = m_AnchorNews.Find(a);
+        if (news >= 0)
+        {
+            m_AnchorNews.Remove(news);
+            AnnounceAnchor(a);
+        }
         int at = m_Anchors.Find(a);
         if (at >= 0)
             m_Anchors.Remove(at);
+    }
+
+    protected void AnnounceAnchors()
+    {
+        for (int i = 0; i < m_AnchorNews.Count(); i++)
+        {
+            OZ_StashAnchor a = m_AnchorNews.Get(i);
+            if (a)
+                AnnounceAnchor(a);
+        }
+        m_AnchorNews.Clear();
+    }
+
+    protected void AnnounceAnchor(OZ_StashAnchor a)
+    {
+        string id = a.OZS_GetId();
+        string key = a.OZS_AnchorKey();
+        vector at = a.GetPosition();
+        string spot = at.ToString(false);
+        string type = a.GetType();
+        string uid = a.OZS_PlacedByUid();
+        string who = a.OZS_PlacedByName();
+        string s = "storage: locker " + id + " placed at " + spot + " (key " + key + ")";
+        if (who != "")
+            s = s + " by " + who;
+        OZ_Log.Info(s);
+        OZS_Audit.Log("placed", id, uid, who, type, 0, -1, -1, key, spot);
     }
 
     void Unregister(OZ_StorageBox box)
@@ -520,6 +566,8 @@ class OZS_Controller
             m_BootRetryAt = -1;
             BootExchange();
         }
+        if (m_AnchorNews.Count() > 0)
+            AnnounceAnchors();
         OZS_Audit.Flush(now);
         if (m_OpenJobs.Count() == 0)
             return;
