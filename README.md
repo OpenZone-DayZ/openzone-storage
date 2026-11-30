@@ -48,7 +48,9 @@ two stashes, and one locker holds one per player. It carries the character's own
 (headgear, mask, eyewear, body, vest, back, hips, legs, feet, gloves, armband) plus four
 of the box's weapon slots, so a whole kit can be hung up rather than
 piled into a grid. Clothing kept in those slots keeps working pockets, which vanilla
-otherwise refuses to anything that is not a person.
+otherwise refuses to anything that is not a person; clothing lying in the grid keeps
+vanilla's rule and takes nothing in (until 2026-11-30 it did, which was a bug -- what was
+put there then still opens and can be taken out).
 
 Nothing stands in the world for it: the record goes to that one player's screen and
 nowhere else, and the pairing of locker and player is made on the server from who sent
