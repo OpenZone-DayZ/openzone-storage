@@ -805,7 +805,8 @@ modded class OZ_VppAdminMenu
         if (needle == "")
             return true;
         string words = OZS_VppText.Kind(e.kind);
-        string hay = e.t + " " + e.name + " " + e.admin + " " + words + " " + e.kind;
+        string hay = e.t + " " + e.name + " " + e.admin;
+        hay = hay + " " + words + " " + e.kind;
         hay.ToLower();
         return hay.IndexOf(needle) != -1;
     }

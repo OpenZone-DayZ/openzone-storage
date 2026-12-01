@@ -725,9 +725,10 @@ class OZS_VppText
     // Whether an admin's name is the window's (OZS_VppOp.ADMIN_TAIL), and the name alone.
     static bool FromGame(string admin)
     {
-        int at = admin.IndexOf(OZS_VppOp.ADMIN_TAIL);
+        string tailText = OZS_VppOp.ADMIN_TAIL;
+        int at = admin.IndexOf(tailText);
         int whole = admin.Length();
-        int tail = OZS_VppOp.ADMIN_TAIL.Length();
+        int tail = tailText.Length();
         return at > 0 && at == whole - tail;
     }
 
@@ -735,8 +736,9 @@ class OZS_VppText
     {
         if (!FromGame(admin))
             return admin;
+        string tailText = OZS_VppOp.ADMIN_TAIL;
         int whole = admin.Length();
-        int tail = OZS_VppOp.ADMIN_TAIL.Length();
+        int tail = tailText.Length();
         return admin.Substring(0, whole - tail);
     }
 

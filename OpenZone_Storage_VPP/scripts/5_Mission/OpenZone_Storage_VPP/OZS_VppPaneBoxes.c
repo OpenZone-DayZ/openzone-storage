@@ -163,7 +163,8 @@ modded class OZ_VppAdminMenu
             return false;
         if (m_OzsBxFind == "")
             return true;
-        string hay = b.id + " " + b.name + " " + b.place + " " + b.byName + " " + b.by + " " + b.pos + " " + b.cls;
+        string hay = b.id + " " + b.name + " " + b.place + " " + b.byName;
+        hay = hay + " " + b.by + " " + b.pos + " " + b.cls;
         hay = OZ_VppFold.Lower(hay);
         return hay.IndexOf(m_OzsBxFind) != -1;
     }
@@ -188,9 +189,13 @@ modded class OZ_VppAdminMenu
             return false;
         if (m_OzsBxFind == "")
             return true;
-        string hay = l.id + " " + l.anchor + " " + l.name + " " + l.place + " " + l.byName + " " + l.pos;
+        string hay = l.id + " " + l.anchor + " " + l.name + " " + l.place;
+        hay = hay + " " + l.byName + " " + l.pos;
         for (int i = 0; i < l.stashes.Count(); i++)
-            hay = hay + " " + l.stashes[i].ownerName + " " + l.stashes[i].owner;
+        {
+            OZS_VStash st = l.stashes[i];
+            hay = hay + " " + st.ownerName + " " + st.owner;
+        }
         hay = OZ_VppFold.Lower(hay);
         return hay.IndexOf(m_OzsBxFind) != -1;
     }
@@ -1139,7 +1144,7 @@ modded class OZ_VppAdminMenu
         bool haveMe = OzsMe(me);
         string best = "";
         float bestRay = 1.5;
-        string near = "";
+        string nearKey = "";
         float nearDist = 5;
         int i;
         for (i = 0; i < m_OzsList.boxes.Count(); i++)
@@ -1147,18 +1152,18 @@ modded class OZ_VppAdminMenu
             OZS_VBox b = m_OzsList.boxes[i];
             if (b.status == "removed")
                 continue;
-            OzsBxLookOne(b.id, b.pos, from, dir, me, haveMe, best, bestRay, near, nearDist);
+            OzsBxLookOne(b.id, b.pos, from, dir, me, haveMe, best, bestRay, nearKey, nearDist);
         }
         for (i = 0; i < m_OzsList.lockers.Count(); i++)
         {
             OZS_VLocker l = m_OzsList.lockers[i];
             if (l.status == "removed")
                 continue;
-            OzsBxLookOne("locker:" + l.anchor, l.pos, from, dir, me, haveMe, best, bestRay, near, nearDist);
+            OzsBxLookOne("locker:" + l.anchor, l.pos, from, dir, me, haveMe, best, bestRay, nearKey, nearDist);
         }
         string pick = best;
         if (pick == "")
-            pick = near;
+            pick = nearKey;
         if (pick == "")
         {
             Hint("#STR_OZS_VPP_BX_LOOK_NONE");
@@ -1176,7 +1181,7 @@ modded class OZ_VppAdminMenu
         OzsBxPick(pick);
     }
 
-    protected void OzsBxLookOne(string key, string pos, vector from, vector dir, vector me, bool haveMe, inout string best, inout float bestRay, inout string near, inout float nearDist)
+    protected void OzsBxLookOne(string key, string pos, vector from, vector dir, vector me, bool haveMe, inout string best, inout float bestRay, inout string nearKey, inout float nearDist)
     {
         vector at;
         if (!OZS_VppText.Spot(pos, at))
@@ -1199,7 +1204,7 @@ modded class OZ_VppAdminMenu
             if (d < nearDist)
             {
                 nearDist = d;
-                near = key;
+                nearKey = key;
             }
         }
     }
@@ -1241,9 +1246,9 @@ modded class OZ_VppAdminMenu
     }
 
     // Whether a[i] is more than b[i], each read into a local first.
-    protected bool OzsBxMore(array<int> a, array<int> b, int i)
+    protected bool OzsBxMore(array<float> a, array<int> b, int i)
     {
-        int x = a[i];
+        float x = a[i];
         int y = b[i];
         return x > y;
     }

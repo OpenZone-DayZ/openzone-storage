@@ -357,7 +357,10 @@ modded class OZ_VppAdminMenu
         m_OzsRsGoing.Clear();
         m_OzsRsRootsAll = 0;
         m_OzsRsRootsGo = 0;
-        m_OzsRsLoaded = m_OzsBox && m_OzsBox.box && m_OzsBox.box.id == m_OzsBoxId;
+        bool loaded = false;
+        if (m_OzsBox && m_OzsBox.box)
+            loaded = m_OzsBox.box.id == m_OzsBoxId;
+        m_OzsRsLoaded = loaded;
         m_OzsRsFree = -2;
         if (!m_OzsRsLoaded)
             return;

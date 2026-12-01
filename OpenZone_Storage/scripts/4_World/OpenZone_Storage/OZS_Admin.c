@@ -189,7 +189,15 @@ class OZS_Vpp
     {
         string body = json;
         body.TrimInPlace();
-        if (body.Length() < 2 || body.Substring(0, 1) != "{" || body.Substring(body.Length() - 1, 1) != "}")
+        int bodyLen = body.Length();
+        bool isObject = false;
+        if (bodyLen >= 2)
+        {
+            string first = body.Substring(0, 1);
+            string last = body.Substring(bodyLen - 1, 1);
+            isObject = first == "{" && last == "}";
+        }
+        if (!isObject)
             body = "{}";
         string head = body.Substring(0, body.Length() - 1);
         head.TrimInPlace();
@@ -531,8 +539,9 @@ class OZS_AdminSection : OZ_AdminSection
         int watching = 0;
         for (int i = 0; i < sessions.Count(); i++)
         {
-            if (sessions.Get(i))
-                watching = watching + sessions.Get(i).m_Watchers.Count();
+            OZS_Session one = sessions.Get(i);
+            if (one)
+                watching = watching + one.m_Watchers.Count();
         }
         r.sessions = sessions.Count();
         r.watchers = watching;

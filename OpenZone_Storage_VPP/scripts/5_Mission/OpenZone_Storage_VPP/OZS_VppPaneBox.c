@@ -974,7 +974,7 @@ modded class OZ_VppAdminMenu
     protected void OzsBoAskMove(OZS_VItem it)
     {
         array<string> targets = new array<string>();
-        array<float> far = new array<float>();
+        array<float> dists = new array<float>();
         int i;
         for (i = 0; i < m_OzsList.boxes.Count(); i++)
         {
@@ -984,7 +984,7 @@ modded class OZ_VppAdminMenu
             if (!OzsInWorldNow(t.id) && t.world == "no")
                 continue;
             targets.Insert(t.id);
-            far.Insert(OzsMetres(t.pos));
+            dists.Insert(OzsMetres(t.pos));
         }
         if (targets.Count() == 0)
         {
@@ -998,13 +998,13 @@ modded class OZ_VppAdminMenu
         {
             for (c = a + 1; c < n; c++)
             {
-                float farC = far[c];
-                float farA = far[a];
+                float farC = dists[c];
+                float farA = dists[a];
                 if (farC < farA)
                 {
-                    float tf = far[a];
-                    far[a] = far[c];
-                    far[c] = tf;
+                    float tf = dists[a];
+                    dists[a] = dists[c];
+                    dists[c] = tf;
                     string tt = targets[a];
                     targets[a] = targets[c];
                     targets[c] = tt;

@@ -69,7 +69,7 @@ modded class OZ_VppAdminMenu
     static const string OZS_MP_ICON_LOCKER = "\\DZ\\gear\\navigation\\data\\map_tshelter_ca.paa";
     static const string OZS_MP_ICON_ME = "\\DZ\\gear\\navigation\\data\\map_transmitter_ca.paa";
 
-    override void OzsCreated()
+    override protected void OzsCreated()
     {
         super.OzsCreated();
 
@@ -108,7 +108,7 @@ modded class OZ_VppAdminMenu
         m_OzsMpNear = new OZ_VppFlexRows(m_Flex, host, OZS_LAYOUTS + "ozs_vpp_map_near_row.layout", "OZS_MapNearRow", 343, 34);
     }
 
-    override void OzsShown(string id)
+    override protected void OzsShown(string id)
     {
         super.OzsShown(id);
         if (id != OZS_PAGE_MAP)
@@ -123,14 +123,14 @@ modded class OZ_VppAdminMenu
         OzsMpRefresh();
     }
 
-    override void OzsListChanged()
+    override protected void OzsListChanged()
     {
         super.OzsListChanged();
         if (m_Shown == OZS_PAGE_MAP)
             OzsMpRefresh();
     }
 
-    override void OzsResized()
+    override protected void OzsResized()
     {
         super.OzsResized();
         if (m_OzsMpNear)
@@ -140,7 +140,7 @@ modded class OZ_VppAdminMenu
         }
     }
 
-    override void OzsTicked()
+    override protected void OzsTicked()
     {
         super.OzsTicked();
         if (m_Shown != OZS_PAGE_MAP || !m_OzsMpMap)
@@ -168,7 +168,7 @@ modded class OZ_VppAdminMenu
         }
     }
 
-    override bool OzsMouseDown(Widget w, int x, int y, int button)
+    override protected bool OzsMouseDown(Widget w, int x, int y, int button)
     {
         if (m_OzsMpMap && w == m_OzsMpMap)
         {
@@ -181,7 +181,7 @@ modded class OZ_VppAdminMenu
         return super.OzsMouseDown(w, x, y, button);
     }
 
-    override bool OzsMouseUp(Widget w, int x, int y, int button)
+    override protected bool OzsMouseUp(Widget w, int x, int y, int button)
     {
         if (!m_OzsMpMap || w != m_OzsMpMap)
             return super.OzsMouseUp(w, x, y, button);
@@ -203,7 +203,7 @@ modded class OZ_VppAdminMenu
         return true;
     }
 
-    override bool OzsClick(Widget w)
+    override protected bool OzsClick(Widget w)
     {
         string n = w.GetName();
         if (n == "BtnOzsMapShow0" || n == "BtnOzsMapShow1" || n == "BtnOzsMapShow2" || n == "BtnOzsMapShow3")
@@ -544,7 +544,10 @@ modded class OZ_VppAdminMenu
             p.name = OZS_VppText.Title(b);
             p.posText = where;
             p.pos = at;
-            p.here = lb != null;
+            bool inWorld = false;
+            if (lb)
+                inWorld = true;
+            p.here = inWorld;
             p.kind = 0;
             string watchers = OzsWatchers(b.id);
             if (watchers != "")
@@ -615,9 +618,15 @@ modded class OZ_VppAdminMenu
         }
         string on = "";
         for (int c = 0; c < 4; c++)
-            on = on + m_OzsMpOn[c].ToString();
+        {
+            int flag = m_OzsMpOn[c];
+            on = on + flag.ToString();
+        }
         string key = OzsMpKey();
-        string sig = m_OzsListRev.ToString() + "|" + on + "|" + key + "|" + mex.ToString() + "|" + mez.ToString();
+        string revText = m_OzsListRev.ToString();
+        string mexText = mex.ToString();
+        string mezText = mez.ToString();
+        string sig = revText + "|" + on + "|" + key + "|" + mexText + "|" + mezText;
         if (sig == m_OzsMpSig)
             return;
         m_OzsMpSig = sig;

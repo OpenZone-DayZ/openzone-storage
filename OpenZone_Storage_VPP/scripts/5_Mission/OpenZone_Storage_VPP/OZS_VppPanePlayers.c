@@ -275,13 +275,19 @@ modded class OZ_VppAdminMenu
         int i;
         int j;
         for (i = 0; i < m_OzsList.boxes.Count(); i++)
-            OzsPlNote(us, ns, m_OzsList.boxes[i].by, m_OzsList.boxes[i].byName);
+        {
+            OZS_VBox b = m_OzsList.boxes[i];
+            OzsPlNote(us, ns, b.by, b.byName);
+        }
         for (i = 0; i < m_OzsList.lockers.Count(); i++)
         {
             OZS_VLocker l = m_OzsList.lockers[i];
             OzsPlNote(us, ns, l.by, l.byName);
             for (j = 0; j < l.stashes.Count(); j++)
-                OzsPlNote(us, ns, l.stashes[j].owner, l.stashes[j].ownerName);
+            {
+                OZS_VStash st = l.stashes[j];
+                OzsPlNote(us, ns, st.owner, st.ownerName);
+            }
         }
     }
 
@@ -364,10 +370,11 @@ modded class OZ_VppAdminMenu
     {
         if (t.Length() != 17)
             return false;
+        string digits = "0123456789";
         for (int i = 0; i < 17; i++)
         {
             string ch = t.Substring(i, 1);
-            if ("0123456789".IndexOf(ch) == -1)
+            if (digits.IndexOf(ch) == -1)
                 return false;
         }
         return true;

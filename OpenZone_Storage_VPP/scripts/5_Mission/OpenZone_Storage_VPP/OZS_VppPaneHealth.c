@@ -34,7 +34,7 @@ modded class OZ_VppAdminMenu
     static const int OZS_HL_SERVER_ROWS = 3;
     static const int OZS_HL_JOURNAL_LIMIT = 300;
 
-    override void OzsCreated()
+    override protected void OzsCreated()
     {
         super.OzsCreated();
 
@@ -56,7 +56,7 @@ modded class OZ_VppAdminMenu
         m_OzsHlJr = new OZ_VppFlexRows(m_Flex, OzsW(m_OzsHealthPane, "OzsJrListRows"), OZS_LAYOUTS + "ozs_vpp_journal_row.layout", "OZS_JrRow", 780, 36);
     }
 
-    override void OzsShown(string id)
+    override protected void OzsShown(string id)
     {
         super.OzsShown(id);
         if (id != OZS_PAGE_HEALTH)
@@ -65,7 +65,7 @@ modded class OZ_VppAdminMenu
         OzsHlAsk();
     }
 
-    override void OzsResized()
+    override protected void OzsResized()
     {
         super.OzsResized();
         if (m_OzsHlOpen)
@@ -79,7 +79,7 @@ modded class OZ_VppAdminMenu
             m_OzsHlJr.Fit();
     }
 
-    override void OzsListChanged()
+    override protected void OzsListChanged()
     {
         super.OzsListChanged();
         if (m_Shown != OZS_PAGE_HEALTH)
@@ -88,7 +88,7 @@ modded class OZ_VppAdminMenu
         OzsHlPaintOpen();
     }
 
-    override void OzsAnswer(string op, bool ok, string json, string error)
+    override protected void OzsAnswer(string op, bool ok, string json, string error)
     {
         super.OzsAnswer(op, ok, json, error);
         if (op == OZS_VppOp.FACTS)
@@ -99,7 +99,7 @@ modded class OZ_VppAdminMenu
             OzsHlTakeJournal(ok, json);
     }
 
-    override bool OzsClick(Widget w)
+    override protected bool OzsClick(Widget w)
     {
         string n = w.GetName();
         if (n == "BtnOzsHlRefresh")
@@ -132,7 +132,7 @@ modded class OZ_VppAdminMenu
         return super.OzsClick(w);
     }
 
-    override bool OzsChange(Widget w, bool finished)
+    override protected bool OzsChange(Widget w, bool finished)
     {
         if (w.GetName() == "OzsJrFind")
         {
