@@ -212,6 +212,7 @@ modded class OZ_VppAdminMenu
             colour = OZS_VppText.Accent();
         }
         OzsSetColor(p, "OzsBoxState", state, colour);
+        OzsSet(p, "BtnOzsTabHistoryText", "#STR_OZS_VPP_TAB_HISTORY");
         ImageWidget dot = ImageWidget.Cast(p.FindAnyWidget("OzsBoxStateDot"));
         if (dot)
             dot.SetColor(colour);
@@ -279,6 +280,7 @@ modded class OZ_VppAdminMenu
         bool closed = OzsBoClosed();
         OzsBoMuted(p, "BtnOzsGive", !closed);
         OzsBoMuted(p, "BtnOzsEmpty", !closed);
+        m_OzsBoFitTries = 20;
     }
 
     // The live buttons one under another, whatever is hidden among them (the aside column).
@@ -696,14 +698,12 @@ modded class OZ_VppAdminMenu
             health = hp.ToString();
         }
         OzsSet(edit, "TreeEditNow", OZS_VppText.Fill("#STR_OZS_VPP_BO_NOW", qty, health));
+        float s = OZ_VppFlex.Scale();
+        OzsBoAfter(edit, "TreeEditCls", "TreeEditNow", 8 * s);
         OzsEditSet(edit, "TreeEditQty", "");
         OzsEditSet(edit, "TreeEditHp", "");
         m_OzsBoReset = false;
         OzsShowW(edit, "TreeEditResetMark", false);
-        // Only a node that carries saved state has state to reset.
-        Widget reset = edit.FindAnyWidget("TreeEditReset");
-        if (reset)
-            reset.Show(it.blob != 0);
     }
 
     // The rows as wide as the list, then each row's parts laid out.
@@ -1178,6 +1178,11 @@ modded class OZ_VppAdminMenu
             Hint(OZS_VppText.Fill("#STR_OZS_VPP_BO_DONE", version.ToString()));
             if (op == OZS_VppOp.EDIT)
                 m_OzsBoEditing = "";
+            if (rootWrite || op == OZS_VppOp.EMPTY)
+            {
+                m_OzsBoOpen.Clear();
+                m_OzsBoEditing = "";
+            }
             OzsAskBox();
             OzsAskList(true);
             return;

@@ -563,6 +563,30 @@ modded class OZ_VppAdminMenu
         OzsSet(root, name, text);
     }
 
+    // A text cut to its box with "…" when its words are wider (a class name in a narrow
+    // cell clipped mid-letter on the stand). Counts characters, not bytes.
+    protected void OzsFitText(Widget root, string name, string text)
+    {
+        TextWidget t = TextWidget.Cast(OzsW(root, name));
+        if (!t)
+            return;
+        t.SetText(text);
+        float w;
+        float h;
+        t.GetSize(w, h);
+        if (w <= 0)
+            return;
+        int n = text.LengthUtf8();
+        int guard = 0;
+        while (OZ_VppFlex.TextWidth(t) > w && n > 1 && guard < 64)
+        {
+            n--;
+            string cut = text.SubstringUtf8(0, n);
+            t.SetText(cut + "…");
+            guard++;
+        }
+    }
+
     protected void OzsShowW(Widget root, string name, bool show)
     {
         Widget w = OzsW(root, name);

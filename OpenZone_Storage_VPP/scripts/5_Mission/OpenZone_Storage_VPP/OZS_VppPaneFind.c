@@ -298,7 +298,9 @@ modded class OZ_VppAdminMenu
             OzsSetColor(row, "FdRowStateText", state, ink);
             OZ_VppFlex.Paint(row, "FdRowStateBg", ground);
             string where = OzsFdWhere(it);
-            string qty = OzsFdNumber(it.qty);
+            string qty = "—";
+            if (it.qty > 0)
+                qty = OzsFdNumber(it.qty);
             string away = OzsAway(it.pos);
             OzsSet(row, "FdRowCell", where);
             OzsSet(row, "FdRowQty", qty);
@@ -357,6 +359,14 @@ modded class OZ_VppAdminMenu
             fill.SetSize(w, fh);
             if (inner)
                 inner.SetSize(w, fh);
+            // The state badge as wide as its word («немає у світі» is longer than the
+            // board's sample).
+            Widget badge = OzsW(row, "FdRowState");
+            Widget badgeBg = OzsW(row, "FdRowStateBg");
+            TextWidget badgeText = TextWidget.Cast(OzsW(row, "FdRowStateText"));
+            float s = OZ_VppFlex.Scale();
+            if (badge && badgeText)
+                OZ_VppFlex.Hug(badge, badgeBg, badgeText, 6 * s);
         }
     }
 

@@ -24,10 +24,13 @@ modded class OZ_VppAdminMenu
     protected string m_OzsPlEvSeek;
     protected int m_OzsPlKind;
     protected ref array<string> m_OzsPlPlaceIds;
+    // Ticks left to lay the card's head line out again (a text is measured after a pass).
+    protected int m_OzsPlFitTries;
 
     override protected void OzsCreated()
     {
         super.OzsCreated();
+        m_OzsPlFitTries = 0;
         m_OzsPlData = new OZS_VPlayerAnswer();
         m_OzsPlUid = "";
         m_OzsPlSeek = "";
@@ -62,9 +65,58 @@ modded class OZ_VppAdminMenu
         OzsPlBuild();
     }
 
+    // The card's head line: the name as wide as its words, the Steam ID chip after it,
+    // then the state dot and the state (the template holds the board's short sample).
+    override protected void OzsTicked()
+    {
+        super.OzsTicked();
+        if (m_Shown != OZS_PAGE_PLAYERS || m_OzsPlFitTries <= 0 || !m_OzsPlayersPane)
+            return;
+        m_OzsPlFitTries = m_OzsPlFitTries - 1;
+        float s = OZ_VppFlex.Scale();
+        Widget p = m_OzsPlayersPane;
+        OzsPlAfter(p, "OzsPlName", "OzsPlUidChip", 12 * s);
+        Widget chip = OzsW(p, "OzsPlUidChip");
+        Widget chipBg = OzsW(p, "OzsPlUidChipBg");
+        TextWidget chipText = TextWidget.Cast(OzsW(p, "OzsPlUid"));
+        if (chip && chipText)
+            OZ_VppFlex.Hug(chip, chipBg, chipText, 8 * s);
+        OzsPlAfter(p, "OzsPlUidChip", "OzsPlStateDot", 12 * s);
+        OzsPlAfter(p, "OzsPlStateDot", "OzsPlState", 6 * s);
+    }
+
+    protected void OzsPlAfter(Widget root, string first, string second, float gap)
+    {
+        Widget a = OzsW(root, first);
+        Widget b = OzsW(root, second);
+        if (!a || !b)
+            return;
+        float ax;
+        float ay;
+        float aw;
+        float ah;
+        a.GetPos(ax, ay);
+        a.GetSize(aw, ah);
+        TextWidget t = TextWidget.Cast(a);
+        if (t)
+        {
+            int tw = OZ_VppFlex.TextWidth(t);
+            if (tw > 0)
+            {
+                aw = tw;
+                t.SetSize(aw + 2, ah);
+            }
+        }
+        float bx;
+        float by;
+        b.GetPos(bx, by);
+        b.SetPos(ax + aw + gap, by);
+    }
+
     override protected void OzsResized()
     {
         super.OzsResized();
+        m_OzsPlFitTries = 20;
         if (m_OzsPlCaps)
             m_OzsPlCaps.Fit();
         if (m_OzsPlRowsP)
@@ -570,6 +622,7 @@ modded class OZ_VppAdminMenu
         }
         OzsSet(m_OzsPlayersPane, "OzsPlName", OzsPlLabel(uid));
         OzsSet(m_OzsPlayersPane, "OzsPlUid", uid);
+        m_OzsPlFitTries = 20;
 
         // Online or not, and how far he is from the admin.
         OZS_VppPlayer on = OzsPlOnline(uid);

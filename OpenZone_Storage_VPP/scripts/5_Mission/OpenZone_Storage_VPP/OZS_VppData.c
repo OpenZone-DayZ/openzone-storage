@@ -423,10 +423,33 @@ class OZS_VppText
     static string Fill(string key, string a1, string a2 = "", string a3 = "")
     {
         string t = Widget.TranslateString(key);
-        t.Replace("%1", a1);
-        t.Replace("%2", a2);
-        t.Replace("%3", a3);
+        t = Put(t, "%1", a1);
+        t = Put(t, "%2", a2);
+        t = Put(t, "%3", a3);
         return t;
+    }
+
+    // Every `token` in `t` replaced by `value`, spliced by hand: on the stand (2026-12-01)
+    // string.Replace lost the character right after a token when the value was Cyrillic
+    // («%2» with "Скриня 7934" came out without its closing quote).
+    static string Put(string t, string token, string value)
+    {
+        string done = "";
+        string rest = t;
+        int step = token.Length();
+        int at = rest.IndexOf(token);
+        int guard = 0;
+        while (at != -1 && guard < 8)
+        {
+            int len = rest.Length();
+            string head = rest.Substring(0, at);
+            done = done + head + value;
+            int from = at + step;
+            rest = rest.Substring(from, len - from);
+            at = rest.IndexOf(token);
+            guard++;
+        }
+        return done + rest;
     }
 
     // Whether the game speaks English: the string table says (STR_OZS_VPP_LANG holds
@@ -459,23 +482,148 @@ class OZS_VppText
     }
 
     // "2026-12-01 05:12:00" (or with T and Z) as "01.12 05:12"; an empty one as —.
+    // A record's moment on the admin's own clock, "dd.mm hh:mm": the bridge and the
+    // server stamp in UTC ("YYYY-MM-DD HH:MM:SS"), the live lines and the window's status
+    // speak local time.
     static string Stamp(string at)
     {
-        if (at.Length() < 16)
+        int y;
+        int mo;
+        int d;
+        int mins;
+        if (!LocalParts(at, y, mo, d, mins))
             return "—";
-        string day = at.Substring(8, 2);
-        string month = at.Substring(5, 2);
-        string time = at.Substring(11, 5);
-        return day + "." + month + " " + time;
+        int hh = mins / 60;
+        int mm = mins % 60;
+        string day = Two(d);
+        string month = Two(mo);
+        string hText = Two(hh);
+        string mText = Two(mm);
+        return day + "." + month + " " + hText + ":" + mText;
+    }
+
+    static bool s_ClockRead;
+    static int s_ClockAhead;
+
+    // Minutes the admin's clock is ahead of UTC, read once from the client's own clock, to
+    // the quarter hour.
+    static int ClockAhead()
+    {
+        if (s_ClockRead)
+            return s_ClockAhead;
+        int h;
+        int m;
+        int sec;
+        int uh;
+        int um;
+        int usec;
+        GetHourMinuteSecond(h, m, sec);
+        GetHourMinuteSecondUTC(uh, um, usec);
+        int diff = h * 60 + m;
+        diff = diff - uh * 60 - um;
+        if (diff > 720)
+            diff = diff - 1440;
+        if (diff < -720)
+            diff = diff + 1440;
+        float quarters = diff / 15.0;
+        int q = Math.Round(quarters);
+        s_ClockAhead = q * 15;
+        s_ClockRead = true;
+        return s_ClockAhead;
+    }
+
+    static int DaysIn(int year, int month)
+    {
+        if (month == 2)
+        {
+            bool leap = year % 4 == 0;
+            if (year % 100 == 0 && year % 400 != 0)
+                leap = false;
+            if (leap)
+                return 29;
+            return 28;
+        }
+        if (month == 4 || month == 6 || month == 9 || month == 11)
+            return 30;
+        return 31;
+    }
+
+    static string Two(int n)
+    {
+        string t = n.ToString();
+        if (n < 10)
+            t = "0" + t;
+        return t;
+    }
+
+    // A UTC stamp's date and minute of the day on the admin's clock.
+    static bool LocalParts(string at, out int y, out int mo, out int d, out int mins)
+    {
+        y = 0;
+        mo = 0;
+        d = 0;
+        mins = 0;
+        if (at.Length() < 16)
+            return false;
+        string ys = at.Substring(0, 4);
+        string ms = at.Substring(5, 2);
+        string ds = at.Substring(8, 2);
+        string hs = at.Substring(11, 2);
+        string ns = at.Substring(14, 2);
+        y = ys.ToInt();
+        mo = ms.ToInt();
+        d = ds.ToInt();
+        int h = hs.ToInt();
+        int n = ns.ToInt();
+        if (mo < 1 || mo > 12 || d < 1)
+            return false;
+        int ahead = ClockAhead();
+        mins = h * 60 + n;
+        mins = mins + ahead;
+        if (mins >= 1440)
+        {
+            mins = mins - 1440;
+            d++;
+            if (d > DaysIn(y, mo))
+            {
+                d = 1;
+                mo++;
+                if (mo > 12)
+                {
+                    mo = 1;
+                    y++;
+                }
+            }
+        }
+        else if (mins < 0)
+        {
+            mins = mins + 1440;
+            d--;
+            if (d < 1)
+            {
+                mo--;
+                if (mo < 1)
+                {
+                    mo = 12;
+                    y--;
+                }
+                d = DaysIn(y, mo);
+            }
+        }
+        return true;
     }
 
     // The date alone, "01.12".
     static string Day(string at)
     {
-        if (at.Length() < 10)
+        int y;
+        int mo;
+        int d;
+        int mins;
+        if (!LocalParts(at, y, mo, d, mins))
             return "—";
-        string day = at.Substring(8, 2);
-        string month = at.Substring(5, 2);
+        string day = Two(d);
+        string month = Two(mo);
         return day + "." + month;
     }
 
@@ -554,7 +702,9 @@ class OZS_VppText
         int tailLen = tail.Length();
         if (tailLen > 4)
             tail = tail.Substring(tailLen - 4, 4);
-        return "#" + tail;
+        // No "#" before it, as the boards had: SetText takes "#7934" for a string-table key
+        // wherever it stands, draws 7934 and drops a "»" right after it (stand, 2026-12-01).
+        return tail;
     }
 
     // The size of a box class, in its word: "велика скриня".

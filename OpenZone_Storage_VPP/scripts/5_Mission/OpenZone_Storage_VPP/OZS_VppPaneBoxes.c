@@ -115,6 +115,7 @@ modded class OZ_VppAdminMenu
         OzsBxPlaceLockerCard();
         if (m_OzsBxStashRows)
             m_OzsBxStashRows.Fit();
+            OzsBxStashFlow();
         m_OzsBxFitTries = 20;
     }
 
@@ -321,7 +322,7 @@ modded class OZ_VppAdminMenu
             }
             string lockerName = l.name;
             if (lockerName == "")
-                lockerName = OZS_VppText.Fill("#STR_OZS_VPP_BX_LOCKER_KEY", l.anchor);
+                lockerName = OZS_VppText.Fill("#STR_OZS_VPP_BX_LOCKER_KEY", OZS_VppText.Tag(l.anchor));
             OzsSet(row, "BoxRowName", lockerName);
             OzsSet(row, "BoxRowKindText", "#STR_OZS_VPP_CHIP_LOCKER");
             OzsSet(row, "BoxRowAway", OzsAway(l.pos));
@@ -569,6 +570,9 @@ modded class OZ_VppAdminMenu
 
         // The live block: what this state of the box allows.
         OzsShowW(p, "OzsCardAbsentNote", absent);
+        Widget absentNote = OzsW(p, "OzsCardAbsentNote");
+        if (absentNote && absentNote.GetParent())
+            absentNote.GetParent().Show(absent);
         OzsShowW(p, "BtnOzsRescue", absent);
         if (absent)
         {
@@ -683,7 +687,9 @@ modded class OZ_VppAdminMenu
                 continue;
             }
             OzsShowW(p, cell, true);
-            OzsSet(p, "OzsTopCls" + i.ToString(), classes[i]);
+            string topName = "OzsTopCls" + i.ToString();
+            string topCls = classes[i];
+            OzsFitText(p, topName, topCls);
             string number = counts[i].ToString();
             if (classes[i].IndexOf("Ammo_") == 0 && OzsBxMore(amounts, counts, i))
             {
@@ -743,7 +749,7 @@ modded class OZ_VppAdminMenu
         }
         string name = l.name;
         if (name == "")
-            name = OZS_VppText.Fill("#STR_OZS_VPP_BX_LOCKER_KEY", l.anchor);
+            name = OZS_VppText.Fill("#STR_OZS_VPP_BX_LOCKER_KEY", OZS_VppText.Tag(l.anchor));
         OzsSet(k, "OzsLkHead", name);
         OzsSet(k, "OzsLkSub", OZS_VppText.Fill("#STR_OZS_VPP_BX_LOCKER_CHIP", l.anchor));
         int items = 0;
@@ -823,6 +829,8 @@ modded class OZ_VppAdminMenu
             OzsSet(row, "StashRowSeen", OZS_VppText.Stamp(st.seen));
         }
         m_OzsBxStashRows.Fit();
+        OzsBxStashFlow();
+        m_OzsBxFitTries = 20;
     }
 
     // ================================================== measured once on screen
@@ -860,6 +868,21 @@ modded class OZ_VppAdminMenu
         // The live buttons: the first's place, then each shown one after the other.
         array<string> live = {"BtnOzsReport", "BtnOzsCloseNow", "BtnOzsMoveHere", "BtnOzsRemove"};
         OzsBxFlow(p, live, 8 * s);
+    }
+
+    // A stash row's Steam ID right after its owner's name (the template holds the sample's
+    // short name).
+    protected void OzsBxStashFlow()
+    {
+        if (!m_OzsBxStashRows)
+            return;
+        float s = OZ_VppFlex.Scale();
+        for (int i = 0; i < m_OzsBxStashRows.Count(); i++)
+        {
+            Widget row = m_OzsBxStashRows.Row(i);
+            if (row)
+                OzsBxAfter(row, "StashRowWho", "StashRowUid", 8 * s);
+        }
     }
 
     // A chip as wide as its words: each widget looked up into a local first (two calls of
@@ -904,10 +927,17 @@ modded class OZ_VppAdminMenu
         b.SetPos(ax + aw + gap, by);
     }
 
+    // The live buttons as wide as their words, one after another from the first one's
+    // place, onto the next line where the panel ends (the board has two rows of two; the
+    // English captions are longer than the Ukrainian ones the board measured).
     protected void OzsBxFlow(Widget root, array<string> names, float gap)
     {
-        float x = -1;
-        float y;
+        float s = OZ_VppFlex.Scale();
+        float x0 = -1;
+        float y0 = 0;
+        float x = 0;
+        float y = 0;
+        float right = 0;
         float w;
         float h;
         for (int i = 0; i < names.Count(); i++)
@@ -915,17 +945,67 @@ modded class OZ_VppAdminMenu
             Widget b = OzsW(root, names[i]);
             if (!b)
                 continue;
-            float bx;
-            float by;
-            b.GetPos(bx, by);
-            if (x < 0)
-                x = bx;
+            if (x0 < 0)
+            {
+                b.GetPos(x0, y0);
+                x = x0;
+                y = y0;
+                float pw;
+                float ph;
+                Widget panel = b.GetParent();
+                panel.GetSize(pw, ph);
+                right = pw - x0;
+            }
             if (!b.IsVisible())
                 continue;
-            b.SetPos(x, by);
             b.GetSize(w, h);
+            w = OzsBxFitButton(b, w, h, s);
+            if (x > x0 && x + w > right)
+            {
+                x = x0;
+                y = y + h + gap;
+            }
+            b.SetPos(x, y);
             x = x + w + gap;
         }
+    }
+
+    // A button of the boards (frame, ground, centred caption) as wide as its caption plus
+    // 12 units each side; returns the width it took.
+    protected float OzsBxFitButton(Widget b, float w, float h, float s)
+    {
+        TextWidget cap;
+        Widget c = b.GetChildren();
+        while (c)
+        {
+            TextWidget t = TextWidget.Cast(c);
+            if (t)
+                cap = t;
+            c = c.GetSibling();
+        }
+        if (!cap)
+            return w;
+        int tw = OZ_VppFlex.TextWidth(cap);
+        if (tw <= 0)
+            return w;
+        float fit = tw + 24 * s;
+        b.SetSize(fit, h);
+        string name = b.GetName();
+        Widget edge = b.FindAnyWidget(name + "Edge");
+        Widget ground = b.FindAnyWidget(name + "Bg");
+        if (edge)
+            edge.SetSize(fit, h);
+        if (ground)
+            ground.SetSize(fit - 2 * s, h - 2 * s);
+        float cx;
+        float cy;
+        float cw;
+        float ch;
+        cap.GetPos(cx, cy);
+        cap.GetSize(cw, ch);
+        cap.SetPos(s, cy);
+        cap.SetSize(fit - 2 * s, ch);
+        return fit;
     }
 
     // ================================================== clicks and edits
@@ -1150,14 +1230,16 @@ modded class OZ_VppAdminMenu
         for (i = 0; i < m_OzsList.boxes.Count(); i++)
         {
             OZS_VBox b = m_OzsList.boxes[i];
-            if (b.status == "removed")
+            // Only what stands in the world now: an absent box's last spot is no box in
+            // front of anyone (the stand picked one 1.6 m from the locker in view).
+            if (b.status == "removed" || !OzsInWorldNow(b.id))
                 continue;
             OzsBxLookOne(b.id, b.pos, from, dir, me, haveMe, best, bestRay, nearKey, nearDist);
         }
         for (i = 0; i < m_OzsList.lockers.Count(); i++)
         {
             OZS_VLocker l = m_OzsList.lockers[i];
-            if (l.status == "removed")
+            if (l.status == "removed" || l.world == "no")
                 continue;
             OzsBxLookOne("locker:" + l.anchor, l.pos, from, dir, me, haveMe, best, bestRay, nearKey, nearDist);
         }

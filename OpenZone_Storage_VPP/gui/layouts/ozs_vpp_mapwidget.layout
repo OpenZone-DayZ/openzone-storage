@@ -1,14 +1,16 @@
 // Hand-written (not generated): the game's map of the page «Мапа», made once by
-// OZS_VppPaneMap.c inside the frame OzsMap. It fills that frame and follows it by
-// itself (relative size), so it carries no userID of the page's flex rule.
+// OZS_VppPaneMap.c inside the frame OzsMap. Exact size: the script gives it the frame's
+// size in pixels (OzsMpFitMap) on show and on every resize; it carries no userID of the
+// page's flex rule.
 MapWidgetClass OzsMapWidget {
  visible 1
- position 0 0
- size 1 1
- hexactpos 0
- vexactpos 0
- hexactsize 0
- vexactsize 0
- priority 5
- clipchildren 1
+ color 1 1 1 1
+ inheritalpha 0
+ position 1 1
+ size 946 630
+ hexactpos 1
+ vexactpos 1
+ hexactsize 1
+ vexactsize 1
+ priority 100
 }

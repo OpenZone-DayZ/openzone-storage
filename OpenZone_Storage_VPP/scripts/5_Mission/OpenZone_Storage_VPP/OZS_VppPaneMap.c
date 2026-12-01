@@ -95,14 +95,8 @@ modded class OZ_VppAdminMenu
         m_OzsMpScaleText = "";
         m_OzsMpOffText = "";
 
-        Widget frame = OzsW(m_OzsMapPane, "OzsMap");
-        if (frame)
-        {
-            Widget made = OZ_VppFlex.Create(OZS_LAYOUTS + "ozs_vpp_mapwidget.layout", frame, "OzsMapWidget");
-            m_OzsMpMap = MapWidget.Cast(made);
-        }
-        if (!m_OzsMpMap)
-            OZ_Log.Error("storage vpp map: the map widget did not load");
+        // The map is made on the page's first show (OzsMpMake): made while its page was
+        // hidden, it drew nothing on the stand (2026-12-01).
 
         Widget host = OzsW(m_OzsMapPane, "OzsMapNear");
         m_OzsMpNear = new OZ_VppFlexRows(m_Flex, host, OZS_LAYOUTS + "ozs_vpp_map_near_row.layout", "OZS_MapNearRow", 343, 34);
@@ -115,6 +109,8 @@ modded class OZ_VppAdminMenu
             return;
 
         OzsAskList(false);
+        OzsMpMake();
+        OzsMpFitMap();
         m_OzsMpAsked = GetGame().GetTime();
         m_OzsMpAimMe = false;
         OzsMpSettle(2500);
@@ -130,9 +126,47 @@ modded class OZ_VppAdminMenu
             OzsMpRefresh();
     }
 
+    // The map widget, made once, while the page is shown.
+    protected void OzsMpMake()
+    {
+        if (m_OzsMpMap)
+            return;
+        Widget frame = OzsW(m_OzsMapPane, "OzsMap");
+        if (!frame)
+            return;
+        // The frame clips nothing: the map is the only thing in it that is drawn.
+        frame.ClearFlags(WidgetFlags.CLIPCHILDREN);
+        Widget made = OZ_VppFlex.Create(OZS_LAYOUTS + "ozs_vpp_mapwidget.layout", frame, "OzsMapWidget");
+        m_OzsMpMap = MapWidget.Cast(made);
+        if (!m_OzsMpMap)
+            OZ_Log.Error("storage vpp map: the map widget did not load");
+    }
+
+    // The map as large as its frame, in pixels: a MapWidget sized relative to its parent drew
+    // nothing on the stand (2026-12-01), the PDA's map page sizes its map exactly.
+    protected void OzsMpFitMap()
+    {
+        if (!m_OzsMpMap)
+            return;
+        Widget frame = OzsW(m_OzsMapPane, "OzsMap");
+        if (!frame)
+            return;
+        float w;
+        float h;
+        frame.GetSize(w, h);
+        if (w <= 0 || h <= 0)
+            return;
+        float s = OZ_VppFlex.Scale();
+        m_OzsMpMap.SetPos(s, s);
+        m_OzsMpMap.SetSize(w - 2 * s, h - 2 * s);
+        m_OzsMpMap.Show(true);
+        m_OzsMpMap.Update();
+    }
+
     override protected void OzsResized()
     {
         super.OzsResized();
+        OzsMpFitMap();
         if (m_OzsMpNear)
         {
             m_OzsMpNear.Fit();

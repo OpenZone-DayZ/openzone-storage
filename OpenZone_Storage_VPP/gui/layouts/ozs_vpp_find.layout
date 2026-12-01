@@ -189,9 +189,8 @@ FrameWidgetClass OzsFindPane {
        priority 3
        text ""
        style Default
-       font "OpenZone_VPP/gui/fonts/ozv_mono28"
+       font "OpenZone_VPP/gui/fonts/ozv_monofield14"
        "exact text" 1
-       "exact text size" 15
       }
      }
     }

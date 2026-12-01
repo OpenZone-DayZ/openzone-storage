@@ -2,8 +2,9 @@
 // rework 2026-11-12, design §4.3): what is placed, what is open and whether the
 // bridge has answered the boot exchange. Since 2026-12-01 the module has pages of
 // its own (OpenZone_Storage_VPP; design docs/specs/2026-12-01-openzone-storage-vpp-
-// design.md); their count is the glue's business, so the card does not name one.
-// Its settings are read at the start only: "reload every module" leaves them.
+// design.md), served by this server's admin section "storage": the card says the
+// module works (Pages 1). Its settings are read at the start only: "reload every
+// module" leaves them.
 class OZS_Facts : OZ_AdminFactsProvider
 {
     override void Fill(OZ_AdminModuleCard card)
@@ -11,7 +12,7 @@ class OZS_Facts : OZ_AdminFactsProvider
         OZS_Controller c = OZS_Controller.Get();
         card.Id = "storage";
         card.Name = "#STR_OZS_MODULE";
-        card.Pages = 0;
+        card.Pages = 1;
         card.Problems = OZ_ConfigProblems.Of(OZS_Const.SETTINGS_TAG);
         card.Add("#STR_OZS_FACT_BOXES", c.BoxCount().ToString());
         card.Add("#STR_OZS_FACT_OPEN", c.OpenCount().ToString());

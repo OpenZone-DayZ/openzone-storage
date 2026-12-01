@@ -510,9 +510,8 @@ modded class OZ_VppAdminMenu
             Widget row = m_OzsHlServers.Add(s.id);
             if (!row)
                 continue;
-            string at = "—";
-            if (s.at.Length() >= 19)
-                at = s.at.Substring(11, 8);
+            // On the admin's clock, like every other moment in the window.
+            string at = OZS_VppText.Stamp(s.at);
             OzsSet(row, "SrvRowId", s.id);
             OzsSet(row, "SrvRowAt", OZS_VppText.Fill("#STR_OZS_VPP_HL_POLL", at));
             ImageWidget dot = ImageWidget.Cast(row.FindAnyWidget("SrvRowDot"));
