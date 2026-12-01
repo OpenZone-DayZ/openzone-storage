@@ -96,7 +96,7 @@ and the later runs in [docs/measurements/](docs/measurements/), by date.
 | `OpenZone_StorageProbe_Bridge` | server only, stand | the `oz_probe` verb |
 
 The first pbo is meant for every server, the second for servers that run VPP Admin Tools
-([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=0)); the other
+([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849363603)); the other
 three are stand tooling.
 
 ### The storage module in VPP
