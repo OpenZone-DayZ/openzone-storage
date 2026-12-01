@@ -188,6 +188,7 @@ modded class OZ_VppAdminMenu
         if (!M_SUB_WIDGET || !OzsIsPage(id))
             return;
         OzsShown(id);
+        m_OzsTabTries = 20;
     }
 
     override void OnAdminResponse(string sectionId, string op, bool ok, string json, string error)
@@ -210,8 +211,102 @@ modded class OZ_VppAdminMenu
     override void Tick()
     {
         super.Tick();
-        if (M_SUB_WIDGET && OzsIsPage(m_Shown))
-            OzsTicked();
+        if (!M_SUB_WIDGET || !OzsIsPage(m_Shown))
+            return;
+        OzsTicked();
+        if (m_OzsTabTries > 0)
+        {
+            m_OzsTabTries = m_OzsTabTries - 1;
+            OzsFitTabs();
+        }
+    }
+
+    // Ticks left to fit the tabs of a box's detail pages (a caption is measured after a
+    // layout pass).
+    protected int m_OzsTabTries;
+
+    // The two tabs of a box's pages («Вміст», «Версії й події») as wide as their captions,
+    // the second right after the first: the English captions are longer than the board's.
+    protected void OzsFitTabs()
+    {
+        Widget p;
+        string first;
+        string second;
+        if (m_Shown == OZS_PAGE_BOX)
+        {
+            p = m_OzsBoxPane;
+            first = "BtnOzsTabContents";
+            second = "BtnOzsTabHistory";
+        }
+        else if (m_Shown == OZS_PAGE_HISTORY)
+        {
+            p = m_OzsHistoryPane;
+            first = "BtnOzsHTabContents";
+            second = "BtnOzsHTabHistory";
+        }
+        else if (m_Shown == OZS_PAGE_RESCUE)
+        {
+            p = m_OzsRescuePane;
+            first = "BtnOzsRTabContents";
+            second = "BtnOzsRTabHistory";
+        }
+        if (!p)
+            return;
+        Widget a = OzsW(p, first);
+        Widget b = OzsW(p, second);
+        if (!a || !b)
+            return;
+        float s = OZ_VppFlex.Scale();
+        float ax;
+        float ay;
+        a.GetPos(ax, ay);
+        float aw = OzsFitTab(a, 16 * s);
+        float bx;
+        float by;
+        b.GetPos(bx, by);
+        OzsFitTab(b, 16 * s);
+        b.SetPos(ax + aw + 2 * s, by);
+    }
+
+    // A tab as wide as its caption plus `pad` each side: the tab, its ground and its bar
+    // take the width, the caption stands `pad` in. Returns the width.
+    protected float OzsFitTab(Widget tab, float pad)
+    {
+        string name = tab.GetName();
+        TextWidget cap = TextWidget.Cast(tab.FindAnyWidget(name + "Text"));
+        float w;
+        float h;
+        tab.GetSize(w, h);
+        if (!cap)
+            return w;
+        int tw = OZ_VppFlex.TextWidth(cap);
+        if (tw <= 0)
+            return w;
+        float fit = tw + 2 * pad;
+        tab.SetSize(fit, h);
+        Widget ground = tab.FindAnyWidget(name + "Bg");
+        Widget bar = tab.FindAnyWidget(name + "Bar");
+        float gw;
+        float gh;
+        if (ground)
+        {
+            ground.GetSize(gw, gh);
+            ground.SetSize(fit, gh);
+        }
+        if (bar)
+        {
+            bar.GetSize(gw, gh);
+            bar.SetSize(fit, gh);
+        }
+        float cx;
+        float cy;
+        float cw;
+        float ch;
+        cap.GetPos(cx, cy);
+        cap.GetSize(cw, ch);
+        cap.SetPos(pad, cy);
+        cap.SetSize(tw + 2, ch);
+        return fit;
     }
 
     override bool OnClick(Widget w, int x, int y, int button)
