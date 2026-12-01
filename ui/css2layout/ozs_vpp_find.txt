@@ -43,8 +43,7 @@ ROW TEMPLATES
 
 FONTS
   Fira Sans 500 18px  (no size in the table: 20 by ratio)
-  edit box ui-monospace 14px  (no edit face of that size: an edit box draws a bitmap face at its own size)
-  ui-monospace 400 14px  (no size in the table: 15 by ratio)
+  edit box ui-monospace 400 14px  (no edit face of that size: its own 13px one, ozv_monofield14)
 
 CSS THE ENGINE HAS NO ANSWER FOR
   border-radius  x6
