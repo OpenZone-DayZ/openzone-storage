@@ -1,0 +1,58 @@
+rescue: StorageRescue.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_rescue.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 96; 11 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_rescue.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_rescue_cls_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_rescue.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsRBack  ButtonWidget (parts: BtnOzsRBackEdge, BtnOzsRBackBg)
+  OzsRHead  TextWidget (filled by script)
+  OzsRChip  Frame (parts: OzsRChipBg)
+  OzsRChipText  TextWidget (filled by script)
+  OzsRStateDot  ImageWidget (the sign ●: icon dot)
+  OzsRState  TextWidget (filled by script)
+  OzsRSub  TextWidget (filled by script)
+  BtnOzsRTeleport  ButtonWidget (parts: BtnOzsRTeleportEdge, BtnOzsRTeleportBg)
+  BtnOzsRTabContents  ButtonWidget (parts: BtnOzsRTabContentsBg, BtnOzsRTabContentsBar)
+  BtnOzsRTabContentsText  TextWidget (a caption: recolour only)
+  BtnOzsRTabHistory  ButtonWidget
+  BtnOzsRTabHistoryText  TextWidget (a caption: recolour only)
+  OzsRFacts  TextWidget (filled by script)
+  OzsRNotice  RichText (filled by script)
+  BtnOzsRTarget  ButtonWidget (a select: the script cycles or lists its options ["Склад біля ангару · #4013 · вільно 688", "Холодильник на хуторі · #7302 · вільно 59", "Скриня #4122 · мала · вільно 23); its caption is BtnOzsRTargetText
+  OzsRFit  RichText (filled by script)
+  BtnOzsRPour  ButtonWidget (parts: BtnOzsRPourBg)
+  BtnOzsRPourText  TextWidget (filled by script)
+  BtnOzsRPlaceNew  ButtonWidget (parts: BtnOzsRPlaceNewBg)
+  BtnOzsRUnstick  ButtonWidget (parts: BtnOzsRUnstickEdge, BtnOzsRUnstickBg)
+  BtnOzsRArchive  ButtonWidget (parts: BtnOzsRArchiveEdge, BtnOzsRArchiveBg)
+  OzsRGoesHead  TextWidget (filled by script)
+  OzsRCls  WrapSpacer: the rows go here (ozs_vpp_rescue_cls_row); it is as tall as its rows and scrolls with what holds it
+  OzsRClsMore  TextWidget (filled by script)
+
+ROW TEMPLATES
+  ozs_vpp_rescue_cls_row.layout  root OZS_RClsRow (Frame), 7 in the sample, 686 x 29 units, list OzsRCls
+      OZS_RClsRow  Frame (parts: OZS_RClsRowLine)
+      RClsName  TextWidget (filled by script)
+      RClsItems  TextWidget (filled by script)
+      RClsCells  TextWidget (filled by script)
+      RClsGoes  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x16
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x4
+
+RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
+  Panel rs8
+  Panel rs11
+  Panel rs13
+  Panel rs19
+  Panel rs21
+  Panel rs26
+  Panel rs28
+  Panel rs34
+  Panel rs36
+  Panel rs43

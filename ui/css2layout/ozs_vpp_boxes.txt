@@ -1,0 +1,123 @@
+boxes: StorageBoxes.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_boxes.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 279; 16 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_boxes.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_box_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_boxes.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsRefresh  ButtonWidget (parts: BtnOzsRefreshEdge, BtnOzsRefreshBg)
+  BtnOzsLookAt  ButtonWidget (parts: BtnOzsLookAtEdge, BtnOzsLookAtBg)
+  OzsFind  EditBox
+  BtnOzsKindAll  ButtonWidget (parts: BtnOzsKindAllEdge, sb13, sb14, BtnOzsKindAllBg, sb15, sb16)
+  BtnOzsKindAllText  TextWidget (filled by script)
+  BtnOzsKindBox  ButtonWidget (parts: BtnOzsKindBoxEdge, sb17, sb18, BtnOzsKindBoxBg, sb19, sb20)
+  BtnOzsKindBoxText  TextWidget (filled by script)
+  BtnOzsKindLocker  ButtonWidget (parts: BtnOzsKindLockerEdge, sb21, sb22, BtnOzsKindLockerBg, sb23, sb24)
+  BtnOzsKindLockerText  TextWidget (filled by script)
+  BtnOzsSort  ButtonWidget (a select: the script cycles or lists its options ["поруч зі мною", "останній контакт", "більше предметів", "новіша версія"]); its caption is BtnOzsSortText
+  BtnOzsStatus  ButtonWidget (a select: the script cycles or lists its options ["не прибрані", "відкриті", "зачинені", "прибрані", "будь-які"]); its caption is BtnOzsStatusText
+  BtnOzsWorld  ButtonWidget (a select: the script cycles or lists its options ["будь-як", "у світі", "немає у світі", "невідомо"]); its caption is BtnOzsWorldText
+  BtnOzsSize  ButtonWidget (a select: the script cycles or lists its options ["будь-який", "мала", "середня", "велика", "холодильник", "шафка"]); its caption is BtnOzsSizeText
+  OzsList  Frame
+  OzsListRows  WrapSpacer: the list's rows go here (ozs_vpp_box_row); its ScrollWidget is OzsListScroll
+  BtnOzsKit  ButtonWidget (a select: the script cycles or lists its options ["Набір: велика скриня", "Набір: середня скриня", "Набір: мала скриня", "Набір: старий холодильник", "Набір: особистий с); its caption is BtnOzsKitText
+  BtnOzsKitTo  ButtonWidget (a select: the script cycles or lists its options ["мені в руки", "мені під ноги", "гравцеві: Вовк", "гравцеві: Lis"]); its caption is BtnOzsKitToText
+  BtnOzsKitGive  ButtonWidget (parts: BtnOzsKitGiveBg)
+  OzsCardHost  Frame
+  OzsBoxCard  Frame
+  OzsBoxCardBody  Frame: the scrolled content (827 units tall in the sample); its ScrollWidget is OzsBoxCardScroll
+  OzsCardHead  TextWidget (filled by script)
+  OzsCardChip  Frame (parts: OzsCardChipBg)
+  OzsCardSub  TextWidget (filled by script)
+  OzsCardStateDot  ImageWidget (the sign ●: icon dot)
+  OzsCardState  TextWidget (filled by script)
+  BtnOzsTeleport  ButtonWidget (parts: BtnOzsTeleportBg)
+  BtnOzsOpenBox  ButtonWidget (parts: BtnOzsOpenBoxEdge, BtnOzsOpenBoxBg)
+  BtnOzsOnMap  ButtonWidget (parts: BtnOzsOnMapEdge, BtnOzsOnMapBg)
+  BtnOzsCopyId  ButtonWidget (parts: BtnOzsCopyIdEdge, BtnOzsCopyIdBg)
+  OzsCardVersion  TextWidget (filled by script)
+  OzsCardVersionWhen  TextWidget (filled by script)
+  OzsCardItems  TextWidget (filled by script)
+  OzsCardRoots  TextWidget (filled by script)
+  OzsCardCells  TextWidget (filled by script)
+  OzsCardCellsBar  Frame (parts: OzsCardCellsBarBg)
+  OzsCardCellsFill  Frame (parts: OzsCardCellsFillBg)
+  OzsCardPlacer  TextWidget (filled by script)
+  OzsCardPlacedWhen  TextWidget (filled by script)
+  OzsCardSeen  TextWidget (filled by script)
+  OzsCardSeenWhy  TextWidget (filled by script)
+  OzsCardPos  TextWidget (filled by script)
+  OzsCardAway  TextWidget (filled by script)
+  OzsCardFullId  TextWidget (filled by script)
+  OzsCardName  EditBox
+  OzsCardPlace  EditBox
+  BtnOzsLabelSave  ButtonWidget (parts: BtnOzsLabelSaveEdge, BtnOzsLabelSaveBg)
+  OzsCardAbsentNote  RichText (filled by script)
+  BtnOzsRescue  ButtonWidget (parts: BtnOzsRescueBg)
+  BtnOzsReport  ButtonWidget (parts: BtnOzsReportEdge, BtnOzsReportBg)
+  BtnOzsCloseNow  ButtonWidget (parts: BtnOzsCloseNowEdge, BtnOzsCloseNowBg)
+  BtnOzsMoveHere  ButtonWidget (parts: BtnOzsMoveHereEdge, BtnOzsMoveHereBg)
+  BtnOzsRemove  ButtonWidget (parts: BtnOzsRemoveEdge, BtnOzsRemoveBg)
+  OzsLiveLines  Frame (parts: OzsLiveLinesBg)
+  OzsLiveLine0  TextWidget (filled by script)
+  OzsCardLiveHint  RichText (filled by script)
+  OzsCardTop  Frame
+  OzsTop0  Frame (parts: OzsTop0Bg)
+  OzsTopCls0  TextWidget (filled by script)
+  OzsTopN0  TextWidget (filled by script)
+  OzsTop1  Frame (parts: OzsTop1Bg)
+  OzsTopCls1  TextWidget (filled by script)
+  OzsTopN1  TextWidget (filled by script)
+  OzsTop2  Frame (parts: OzsTop2Bg)
+  OzsTopCls2  TextWidget (filled by script)
+  OzsTopN2  TextWidget (filled by script)
+  OzsTop3  Frame (parts: OzsTop3Bg)
+  OzsTopCls3  TextWidget (filled by script)
+  OzsTopN3  TextWidget (filled by script)
+  OzsTop4  Frame (parts: OzsTop4Bg)
+  OzsTopCls4  TextWidget (filled by script)
+  OzsTopN4  TextWidget (filled by script)
+  OzsTop5  Frame (parts: OzsTop5Bg)
+  OzsTopCls5  TextWidget (filled by script)
+  OzsTopN5  TextWidget (filled by script)
+  OzsTop6  Frame (parts: OzsTop6Bg)
+  OzsTopCls6  TextWidget (filled by script)
+  OzsTopN6  TextWidget (filled by script)
+  OzsTop7  Frame (parts: OzsTop7Bg)
+  OzsTopCls7  TextWidget (filled by script)
+  OzsTopN7  TextWidget (filled by script)
+  OzsCardTopMore  TextWidget (filled by script)
+  BtnOzsAllContents  ButtonWidget (parts: BtnOzsAllContentsEdge, BtnOzsAllContentsBg)
+
+ROW TEMPLATES
+  ozs_vpp_box_row.layout  root OZS_BoxRow (Button), 7 in the sample, 484 x 76 units, list OzsListRows
+      OZS_BoxRow  ButtonWidget (parts: OZS_BoxRowEdge, OZS_BoxRowBg)
+      BoxRowDot  ImageWidget (the sign ●: icon dot)
+      BoxRowName  TextWidget (filled by script)
+      BoxRowKind  Frame (parts: BoxRowKindBg)
+      BoxRowKindText  TextWidget (filled by script)
+      BoxRowAway  TextWidget (filled by script)
+      BoxRowFacts  TextWidget (filled by script)
+      BoxRowNote  TextWidget (filled by script)
+
+FONTS
+  ui-monospace 400 14px  (no size in the table: 15 by ratio)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x45
+  letter-spacing 0.5px (no tracked face for Fira Sans 400)  x1
+
+RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
+  Frame OzsBoxCardBody
+  Panel sb77
+  RichText sb89
+  Button BtnOzsLabelSave
+  Panel sb91
+  Frame sb95
+  Button BtnOzsRescue
+  Button BtnOzsReport
+  Button BtnOzsCloseNow
+  Button BtnOzsMoveHere

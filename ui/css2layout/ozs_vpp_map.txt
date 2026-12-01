@@ -1,0 +1,49 @@
+map: StorageMap.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 129; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map_near_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_map.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsMapMe  ButtonWidget (parts: BtnOzsMapMeEdge, BtnOzsMapMeBg)
+  BtnOzsMapShow0  ButtonWidget (parts: BtnOzsMapShow0Edge, mp6, mp7, BtnOzsMapShow0Bg, mp8, mp9)
+  BtnOzsMapShowText0  TextWidget (filled by script)
+  BtnOzsMapShow1  ButtonWidget (parts: BtnOzsMapShow1Edge, mp10, mp11, BtnOzsMapShow1Bg, mp12, mp13)
+  BtnOzsMapShowText1  TextWidget (filled by script)
+  BtnOzsMapShow2  ButtonWidget (parts: BtnOzsMapShow2Edge, mp14, mp15, BtnOzsMapShow2Bg, mp16, mp17)
+  BtnOzsMapShowText2  TextWidget (filled by script)
+  BtnOzsMapShow3  ButtonWidget (parts: BtnOzsMapShow3Edge, mp18, mp19, BtnOzsMapShow3Bg, mp20, mp21)
+  BtnOzsMapShowText3  TextWidget (filled by script)
+  OzsMapCursor  TextWidget (filled by script)
+  BtnOzsMapZoomOut  ButtonWidget (parts: BtnOzsMapZoomOutEdge, BtnOzsMapZoomOutBg)
+  BtnOzsMapZoomIn  ButtonWidget (parts: BtnOzsMapZoomInEdge, BtnOzsMapZoomInBg)
+  OzsMap  Frame (parts: OzsMapEdge, OzsMapBg)
+  OzsMapScale  TextWidget (filled by script)
+  OzsMapOff  TextWidget (filled by script)
+  OzsMapHead  TextWidget (filled by script)
+  OzsMapChip  Frame (parts: OzsMapChipBg)
+  OzsMapChipText  TextWidget (filled by script)
+  OzsMapState  TextWidget (filled by script)
+  OzsMapFact0  TextWidget (filled by script)
+  OzsMapFact1  TextWidget (filled by script)
+  OzsMapFact2  TextWidget (filled by script)
+  OzsMapPos  TextWidget (filled by script)
+  BtnOzsMapTeleport  ButtonWidget (parts: BtnOzsMapTeleportBg)
+  BtnOzsMapOpen  ButtonWidget (parts: BtnOzsMapOpenEdge, BtnOzsMapOpenBg)
+  BtnOzsMapList  ButtonWidget (parts: BtnOzsMapListEdge, BtnOzsMapListBg)
+  OzsMapNear  Frame
+
+ROW TEMPLATES
+  ozs_vpp_map_near_row.layout  root OZS_MapNearRow (Button), 3 in the sample, 343 x 34 units, placed by script
+      OZS_MapNearRow  ButtonWidget (parts: OZS_MapNearRowBg)
+      MapNearDot  ImageWidget (the sign ●: icon dot)
+      MapNearName  TextWidget (filled by script)
+      MapNearAway  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  background-image  x1
+  border style dashed (drawn solid)  x1
+  border-radius  x11

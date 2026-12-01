@@ -23,6 +23,13 @@ modded class MissionServer
         c.OnMissionStarted();
         // The module's card on Ядро › Огляд (the core's OZ_AdminFacts).
         OZ_AdminFacts.Register(new OZS_Facts());
+        // The module's pages in the OpenZone window of VPP ask this section
+        // (design 2026-12-01): the registry is emptied at every mission's end, so
+        // it is filled again here. The settings file joins Ядро › Файли конфігів
+        // once per process: that list is not emptied.
+        OZ_AdminRegistry.Register(OZS_VppOp.SECTION, new OZS_AdminSection());
+        if (!OZ_AdminCfg.Find(OZS_VppOp.CFG_NAME))
+            OZ_AdminCfg.Register(OZS_VppOp.CFG_NAME, OZS_Const.SETTINGS, new OZS_SettingsApplier(), OZS_VppOp.CFG_OWNER);
         OZ_Log.Info("storage loaded: boxes=" + c.BoxCount() + " open=" + c.OpenCount());
     }
 

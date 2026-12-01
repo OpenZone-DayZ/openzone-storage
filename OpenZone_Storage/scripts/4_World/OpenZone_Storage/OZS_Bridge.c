@@ -93,6 +93,9 @@ class OZS_EventRec
     int col;
     string slot;
     string note;
+    // Who of the admins did it, for what an admin does from the OpenZone window in
+    // VPP (OZS_Audit.Admin): the bridge's journal lists the lines that have one.
+    string admin;
 }
 
 class OZS_EventsLetter

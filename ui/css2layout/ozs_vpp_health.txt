@@ -1,0 +1,96 @@
+health: StorageHealth.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_health.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 166; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_health.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_open_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_server_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_journal_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_health.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsHlRefresh  ButtonWidget (parts: BtnOzsHlRefreshEdge, BtnOzsHlRefreshBg)
+  OzsHlTile0  Frame (parts: OzsHlTile0Bg)
+  OzsHlTileCap0  TextWidget (filled by script)
+  OzsHlTileVal0  TextWidget (filled by script)
+  OzsHlTileSub0  RichText (filled by script)
+  OzsHlTile1  Frame (parts: OzsHlTile1Bg)
+  OzsHlTileCap1  TextWidget (filled by script)
+  OzsHlTileVal1  TextWidget (filled by script)
+  OzsHlTileSub1  RichText (filled by script)
+  OzsHlTile2  Frame (parts: OzsHlTile2Bg)
+  OzsHlTileCap2  TextWidget (filled by script)
+  OzsHlTileVal2  TextWidget (filled by script)
+  OzsHlTileSub2  RichText (filled by script)
+  OzsHlTile3  Frame (parts: OzsHlTile3Bg)
+  OzsHlTileCap3  TextWidget (filled by script)
+  OzsHlTileVal3  TextWidget (filled by script)
+  OzsHlTileSub3  RichText (filled by script)
+  OzsHlTile4  Frame (parts: OzsHlTile4Bg)
+  OzsHlTileCap4  TextWidget (filled by script)
+  OzsHlTileVal4  TextWidget (filled by script)
+  OzsHlTileSub4  RichText (filled by script)
+  OzsHlTile5  Frame (parts: OzsHlTile5Bg)
+  OzsHlTileCap5  TextWidget (filled by script)
+  OzsHlTileVal5  TextWidget (filled by script)
+  OzsHlTileSub5  RichText (filled by script)
+  OzsHlServers  WrapSpacer: the rows go here (ozs_vpp_server_row); it is as tall as its rows and scrolls with what holds it
+  BtnOzsHlFiles  ButtonWidget (parts: BtnOzsHlFilesEdge, BtnOzsHlFilesBg)
+  OzsHlSetKey0  TextWidget (filled by script)
+  OzsHlSetVal0  TextWidget (filled by script)
+  OzsHlSetKey1  TextWidget (filled by script)
+  OzsHlSetVal1  TextWidget (filled by script)
+  OzsHlSetKey2  TextWidget (filled by script)
+  OzsHlSetVal2  TextWidget (filled by script)
+  OzsHlSetKey3  TextWidget (filled by script)
+  OzsHlSetVal3  TextWidget (filled by script)
+  OzsHlSetKey4  TextWidget (filled by script)
+  OzsHlSetVal4  TextWidget (filled by script)
+  OzsHlSetKey5  TextWidget (filled by script)
+  OzsHlSetVal5  TextWidget (filled by script)
+  OzsHlSetKey6  TextWidget (filled by script)
+  OzsHlSetVal6  TextWidget (filled by script)
+  OzsHlSetKey7  TextWidget (filled by script)
+  OzsHlSetVal7  TextWidget (filled by script)
+  OzsHlSetKey8  TextWidget (filled by script)
+  OzsHlSetVal8  TextWidget (filled by script)
+  OzsHlSetKey9  TextWidget (filled by script)
+  OzsHlSetVal9  TextWidget (filled by script)
+  BtnOzsJr0  ButtonWidget (parts: BtnOzsJr0Edge, hl18, hl19, BtnOzsJr0Bg, hl20, hl21)
+  BtnOzsJrText0  TextWidget (filled by script)
+  BtnOzsJr1  ButtonWidget (parts: BtnOzsJr1Edge, hl22, hl23, BtnOzsJr1Bg, hl24, hl25)
+  BtnOzsJrText1  TextWidget (filled by script)
+  BtnOzsJr2  ButtonWidget (parts: BtnOzsJr2Edge, hl26, hl27, BtnOzsJr2Bg, hl28, hl29)
+  BtnOzsJrText2  TextWidget (filled by script)
+  BtnOzsJr3  ButtonWidget (parts: BtnOzsJr3Edge, hl30, hl31, BtnOzsJr3Bg, hl32, hl33)
+  BtnOzsJrText3  TextWidget (filled by script)
+  OzsJrFind  EditBox
+  OzsJrList  Frame
+  OzsJrListRows  WrapSpacer: the list's rows go here (ozs_vpp_journal_row); its ScrollWidget is OzsJrListScroll
+
+ROW TEMPLATES
+  ozs_vpp_open_row.layout  root OZS_OpenRow (Frame), 3 in the sample, 537 x 40 units, placed by script
+      OZS_OpenRow  Frame (parts: OZS_OpenRowBg, OZS_OpenRowLine)
+      OpenRowDot  ImageWidget (the sign ●: icon dot)
+      OpenRowName  TextWidget (filled by script)
+      OpenRowWhy  TextWidget (filled by script)
+      OpenRowSeen  TextWidget (filled by script)
+      OpenRowGo  ButtonWidget (parts: OpenRowGoEdge, OpenRowGoBg)
+  ozs_vpp_server_row.layout  root OZS_ServerRow (Frame), 2 in the sample, 539 x 20 units, list OzsHlServers
+      OZS_ServerRow  Frame
+      SrvRowDot  ImageWidget (the sign ●: icon dot)
+      SrvRowId  TextWidget (filled by script)
+      SrvRowAt  TextWidget (filled by script)
+  ozs_vpp_journal_row.layout  root OZS_JrRow (Frame), 12 in the sample, 780 x 36 units, list OzsJrListRows
+      OZS_JrRow  Frame (parts: OZS_JrRowLine)
+      JrRowWhen  TextWidget (filled by script)
+      JrRowAdmin  TextWidget (filled by script)
+      JrRowFrom  TextWidget (filled by script)
+      JrRowAct  TextWidget (filled by script)
+      JrRowBox  TextWidget (filled by script)
+      JrRowNote  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x12
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x5

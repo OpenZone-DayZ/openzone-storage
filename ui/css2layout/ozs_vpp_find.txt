@@ -1,0 +1,51 @@
+find: StorageFind.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_find.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 79; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_find.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_found_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_find_place.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_find.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  OzsFdClass  EditBox
+  BtnOzsFdGo  ButtonWidget (parts: BtnOzsFdGoBg)
+  OzsFdCount  TextWidget (filled by script)
+  OzsFdList  Frame
+  OzsFdListRows  WrapSpacer: the list's rows go here (ozs_vpp_found_row); its ScrollWidget is OzsFdListScroll
+  OzsFdLastWho  TextWidget (filled by script)
+  OzsFdLastWhen  TextWidget (filled by script)
+  BtnOzsFdLastPlayer  ButtonWidget (parts: BtnOzsFdLastPlayerEdge, BtnOzsFdLastPlayerBg)
+  BtnOzsFdLastPlayerText  TextWidget (filled by script)
+  OzsFdPlaces  Frame
+  OzsFdPlacesRows  WrapSpacer: the list's rows go here (ozs_vpp_find_place); its ScrollWidget is OzsFdPlacesScroll
+
+ROW TEMPLATES
+  ozs_vpp_found_row.layout  root OZS_FoundRow (Frame), 7 in the sample, 979 x 46 units, list OzsFdListRows
+      OZS_FoundRow  Frame (parts: OZS_FoundRowLine)
+      FdRowBox  TextWidget (filled by script)
+      FdRowBoxSub  TextWidget (filled by script)
+      FdRowState  Frame (parts: FdRowStateBg)
+      FdRowStateText  TextWidget (filled by script)
+      FdRowCell  TextWidget (filled by script)
+      FdRowQty  TextWidget (filled by script)
+      FdRowHp  Frame (parts: FdRowHpBg)
+      FdRowHpFill  Frame (parts: FdRowHpFillBg)
+      FdRowHpText  TextWidget (filled by script)
+      FdRowAway  TextWidget (filled by script)
+      FdRowOpen  ButtonWidget (parts: FdRowOpenEdge, FdRowOpenBg)
+      FdRowTeleport  ButtonWidget (parts: FdRowTeleportEdge, FdRowTeleportBg)
+  ozs_vpp_find_place.layout  root OZS_FindPlace (Frame), 5 in the sample, 344 x 20 units, list OzsFdPlacesRows
+      OZS_FindPlace  Frame
+      FindPlaceName  TextWidget (filled by script)
+      FindPlaceN  TextWidget (filled by script)
+
+FONTS
+  Fira Sans 500 18px  (no size in the table: 20 by ratio)
+  edit box ui-monospace 14px  (no edit face of that size: an edit box draws a bitmap face at its own size)
+  ui-monospace 400 14px  (no size in the table: 15 by ratio)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x6
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x6

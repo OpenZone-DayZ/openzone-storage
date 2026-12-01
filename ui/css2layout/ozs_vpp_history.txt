@@ -1,0 +1,72 @@
+history: StorageHistory.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_history.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 131; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_history.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_version_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_diff_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_event_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_history.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsHBack  ButtonWidget (parts: BtnOzsHBackEdge, BtnOzsHBackBg)
+  OzsHHead  TextWidget (filled by script)
+  OzsHChip  Frame (parts: OzsHChipBg)
+  OzsHChipText  TextWidget (filled by script)
+  OzsHStateDot  ImageWidget (the sign ●: icon dot)
+  OzsHState  TextWidget (filled by script)
+  OzsHSub  TextWidget (filled by script)
+  BtnOzsHMap  ButtonWidget (parts: BtnOzsHMapEdge, BtnOzsHMapBg)
+  BtnOzsHTeleport  ButtonWidget (parts: BtnOzsHTeleportBg)
+  BtnOzsHTabContents  ButtonWidget
+  BtnOzsHTabContentsText  TextWidget (a caption: recolour only)
+  BtnOzsHTabHistory  ButtonWidget (parts: BtnOzsHTabHistoryBg, BtnOzsHTabHistoryBar)
+  BtnOzsHTabHistoryText  TextWidget (a caption: recolour only)
+  OzsHFacts  TextWidget (filled by script)
+  BtnOzsVerAll  ButtonWidget (parts: BtnOzsVerAllEdge, hi11, hi12, BtnOzsVerAllBg, hi13, hi14)
+  BtnOzsVerAllText  TextWidget (filled by script)
+  BtnOzsVerMarks  ButtonWidget (parts: BtnOzsVerMarksEdge, hi15, hi16, BtnOzsVerMarksBg, hi17, hi18)
+  BtnOzsVerMarksText  TextWidget (filled by script)
+  OzsVerList  Frame
+  OzsVerListRows  WrapSpacer: the list's rows go here (ozs_vpp_version_row); its ScrollWidget is OzsVerListScroll
+  OzsVerMore  TextWidget (filled by script)
+  OzsDiffHead  TextWidget (filled by script)
+  OzsDiffSub  TextWidget (filled by script)
+  OzsDiffGone  Frame
+  OzsDiffGoneRows  WrapSpacer: the list's rows go here (ozs_vpp_diff_row); its ScrollWidget is OzsDiffGoneScroll
+  OzsDiffCame  Frame
+  OzsDiffCameRows  WrapSpacer: the list's rows go here (ozs_vpp_diff_row); its ScrollWidget is OzsDiffCameScroll
+  OzsEvFind  EditBox
+  OzsEvList  Frame
+  OzsEvListRows  WrapSpacer: the list's rows go here (ozs_vpp_event_row); its ScrollWidget is OzsEvListScroll
+
+ROW TEMPLATES
+  ozs_vpp_version_row.layout  root OZS_VerRow (Frame), 7 in the sample, 544 x 54 units, list OzsVerListRows
+      OZS_VerRow  Frame (parts: OZS_VerRowEdge, OZS_VerRowBg)
+      VerRowDot  ImageWidget (the sign ●: icon dot)
+      VerRowName  TextWidget (filled by script)
+      VerRowNow  Frame (parts: VerRowNowBg)
+      VerRowNowText  TextWidget (filled by script)
+      VerRowSource  TextWidget (filled by script)
+      VerRowWhen  TextWidget (filled by script)
+      VerRowNote  TextWidget (filled by script)
+      VerRowPick  ButtonWidget (parts: VerRowPickEdge, VerRowPickBg)
+      VerRowPickText  TextWidget (filled by script)
+      VerRowBack  ButtonWidget (parts: VerRowBackEdge, VerRowBackBg)
+  ozs_vpp_diff_row.layout  root OZS_DiffRow (Frame), 2 in the sample, 354 x 20 units, list OzsDiffGoneRows
+      OZS_DiffRow  Frame
+      DiffRowText  TextWidget (filled by script)
+  ozs_vpp_event_row.layout  root OZS_EvRow (Frame), 10 in the sample, 799 x 34 units, list OzsEvListRows
+      OZS_EvRow  Frame (parts: OZS_EvRowLine)
+      EvRowWhen  TextWidget (filled by script)
+      EvRowKind  TextWidget (filled by script)
+      EvRowWho  TextWidget (filled by script)
+      EvRowCls  TextWidget (filled by script)
+      EvRowQty  TextWidget (filled by script)
+      EvRowCell  TextWidget (filled by script)
+      EvRowNote  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x13
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x7

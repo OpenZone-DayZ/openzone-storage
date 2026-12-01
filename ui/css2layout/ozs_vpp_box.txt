@@ -1,0 +1,93 @@
+box: StorageBox.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_box.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 198; 1 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_box.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_grid_block.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_tree_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_tree_edit.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_box.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsBack  ButtonWidget (parts: BtnOzsBackEdge, BtnOzsBackBg)
+  OzsBoxHead  TextWidget (filled by script)
+  OzsBoxChip  Frame (parts: OzsBoxChipBg)
+  OzsBoxChipText  TextWidget (filled by script)
+  OzsBoxStateDot  ImageWidget (the sign ●: icon dot)
+  OzsBoxState  TextWidget (filled by script)
+  OzsBoxSub  TextWidget (filled by script)
+  BtnOzsBoxMap  ButtonWidget (parts: BtnOzsBoxMapEdge, BtnOzsBoxMapBg)
+  BtnOzsBoxTeleport  ButtonWidget (parts: BtnOzsBoxTeleportBg)
+  BtnOzsTabContents  ButtonWidget (parts: BtnOzsTabContentsBg, BtnOzsTabContentsBar)
+  BtnOzsTabContentsText  TextWidget (a caption: recolour only)
+  BtnOzsTabHistory  ButtonWidget
+  BtnOzsTabHistoryText  TextWidget (filled by script)
+  OzsBoxFacts  TextWidget (filled by script)
+  OzsBoxName  EditBox
+  OzsBoxPlace  EditBox
+  BtnOzsBoxLabelSave  ButtonWidget (parts: BtnOzsBoxLabelSaveEdge, BtnOzsBoxLabelSaveBg)
+  BtnOzsBoxReport  ButtonWidget (parts: BtnOzsBoxReportEdge, BtnOzsBoxReportBg)
+  BtnOzsBoxClose  ButtonWidget (parts: BtnOzsBoxCloseEdge, BtnOzsBoxCloseBg)
+  BtnOzsBoxMoveHere  ButtonWidget (parts: BtnOzsBoxMoveHereEdge, BtnOzsBoxMoveHereBg)
+  BtnOzsBoxRemove  ButtonWidget (parts: BtnOzsBoxRemoveEdge, BtnOzsBoxRemoveBg)
+  OzsBoxLive  Frame (parts: OzsBoxLiveBg)
+  OzsBoxLive0  RichText (filled by script)
+  OzsBoxLive1  RichText (filled by script)
+  OzsBoxIdleNote  RichText (filled by script)
+  OzsGridTitle  TextWidget (filled by script)
+  OzsGridRows  TextWidget (filled by script)
+  OzsGridScroll  Frame
+  OzsGridScrollBody  Frame: the scrolled content (2798 units tall in the sample); its ScrollWidget is OzsGridScrollScroll
+  OzsGrid  Frame (parts: OzsGridBg)
+  OzsGridLines  CanvasWidget
+  OzsGridSlots  TextWidget (filled by script)
+  OzsGridUnplaced  TextWidget (filled by script)
+  OzsGridHits  TextWidget (filled by script)
+  OzsTreeFilter  EditBox
+  BtnOzsTreeOpenAll  ButtonWidget (parts: BtnOzsTreeOpenAllEdge, BtnOzsTreeOpenAllBg)
+  BtnOzsEmpty  ButtonWidget (parts: BtnOzsEmptyEdge, BtnOzsEmptyBg)
+  OzsGiveClass  EditBox
+  OzsGiveQty  EditBox
+  BtnOzsGive  ButtonWidget (parts: BtnOzsGiveBg)
+  OzsTree  Frame
+  OzsTreeRows  WrapSpacer: the list's rows go here (ozs_vpp_tree_row, ozs_vpp_tree_edit); its ScrollWidget is OzsTreeScroll
+  OzsTreeMore  TextWidget (filled by script)
+
+ROW TEMPLATES
+  ozs_vpp_grid_block.layout  root OZS_GridBlock (Frame), 32 in the sample, 110 x 110 units, placed by script
+      OZS_GridBlock  Frame (parts: OZS_GridBlockEdge, OZS_GridBlockBg)
+      GridBlockText  TextWidget (filled by script)
+  ozs_vpp_tree_row.layout  root OZS_TreeRow (Frame), 15 in the sample, 714 x 34 units, list OzsTreeRows
+      OZS_TreeRow  Frame (parts: OZS_TreeRowBg)
+      TreeRowTwist  ButtonWidget
+      TreeRowTwistIcon  ImageWidget (the sign ▸: icon tri_right)
+      TreeRowCls  TextWidget (filled by script)
+      TreeRowQty  TextWidget (filled by script)
+      TreeRowHp  Frame (parts: TreeRowHpBg)
+      TreeRowHpFill  Frame (parts: TreeRowHpFillBg)
+      TreeRowCell  TextWidget (filled by script)
+      TreeRowState  ImageWidget (the sign ○: icon ring)
+      TreeRowEdit  ButtonWidget (parts: TreeRowEditEdge, TreeRowEditBg)
+      TreeRowShelve  ButtonWidget (parts: TreeRowShelveEdge, TreeRowShelveBg)
+      TreeRowMove  ButtonWidget (parts: TreeRowMoveEdge, TreeRowMoveBg)
+  ozs_vpp_tree_edit.layout  root OZS_TreeEdit (Frame), 1 in the sample, 714 x 143 units, list OzsTreeRows
+      OZS_TreeEdit  Frame (parts: OZS_TreeEditEdge, OZS_TreeEditBg)
+      TreeEditCls  TextWidget (filled by script)
+      TreeEditNow  TextWidget (filled by script)
+      TreeEditQty  EditBox
+      TreeEditHp  EditBox
+      TreeEditReset  ButtonWidget (a checkbox; parts: TreeEditResetEdge, TreeEditResetBg); its mark is TreeEditResetMark: show it when on
+      TreeEditClose  ButtonWidget (parts: TreeEditCloseEdge, TreeEditCloseBg)
+      TreeEditApply  ButtonWidget (parts: TreeEditApplyBg)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  background-image  x1
+  border-radius  x34
+  letter-spacing 0.2px (no tracked face for Fira Sans 400)  x1
+
+RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
+  Frame bx12
+
+NOTES
+  list OzsTreeRows: the rows stand [2, 4, 8] apart; the spacer keeps 2

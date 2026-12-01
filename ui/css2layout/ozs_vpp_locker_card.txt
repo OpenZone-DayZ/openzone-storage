@@ -1,0 +1,49 @@
+lockercard: StorageLocker.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_locker_card.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 84; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_locker_card.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_stash_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_locker_card.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  OzsLkHead  TextWidget (filled by script)
+  OzsLkChip  Frame (parts: OzsLkChipBg)
+  OzsLkSub  TextWidget (filled by script)
+  OzsLkStateDot  ImageWidget (the sign ●: icon dot)
+  OzsLkState  TextWidget (filled by script)
+  BtnOzsLkTeleport  ButtonWidget (parts: BtnOzsLkTeleportBg)
+  BtnOzsLkOnMap  ButtonWidget (parts: BtnOzsLkOnMapEdge, BtnOzsLkOnMapBg)
+  BtnOzsLkCopyId  ButtonWidget (parts: BtnOzsLkCopyIdEdge, BtnOzsLkCopyIdBg)
+  OzsLkPlacer  TextWidget (filled by script)
+  OzsLkPlacedWhen  TextWidget (filled by script)
+  OzsLkSeen  TextWidget (filled by script)
+  OzsLkPos  TextWidget (filled by script)
+  OzsLkAway  TextWidget (filled by script)
+  OzsLkItems  TextWidget (filled by script)
+  OzsLkStashes  TextWidget (filled by script)
+  OzsLkFullId  TextWidget (filled by script)
+  OzsLkName  EditBox
+  OzsLkPlace  EditBox
+  BtnOzsLkLabelSave  ButtonWidget (parts: BtnOzsLkLabelSaveEdge, BtnOzsLkLabelSaveBg)
+  OzsLkStashList  WrapSpacer: the rows go here (ozs_vpp_stash_row); it is as tall as its rows and scrolls with what holds it
+
+ROW TEMPLATES
+  ozs_vpp_stash_row.layout  root OZS_StashRow (Frame), 6 in the sample, 809 x 38 units, list OzsLkStashList
+      OZS_StashRow  Frame (parts: OZS_StashRowLine)
+      StashRowWho  TextWidget (filled by script)
+      StashRowUid  TextWidget (filled by script)
+      StashRowState  Frame (parts: StashRowStateBg)
+      StashRowStateText  TextWidget (filled by script)
+      StashRowItems  TextWidget (filled by script)
+      StashRowRoots  TextWidget (filled by script)
+      StashRowSeen  TextWidget (filled by script)
+      StashRowOpen  ButtonWidget (parts: StashRowOpenEdge, StashRowOpenBg)
+
+FONTS
+  ui-monospace 400 14px  (no size in the table: 15 by ratio)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x16
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x5

@@ -35,6 +35,19 @@ class OZS_Audit
         s_Queue.Insert(e);
     }
 
+    // What an admin did from the OpenZone window in VPP (storage design 2026-12-01
+    // §6.4): a line of the bridge's admin journal, the admin named. The kind starts
+    // with admin_; admin_moved carries the box's new spot in the note, and the
+    // bridge moves the box in its record by it.
+    // `name` is the player's own name (the bridge names a player after his last
+    // event), `admin` the journal's "<name> (VPP)".
+    static void Admin(string kind, string box, string uid, string name, string admin, string type, string note)
+    {
+        Log(kind, box, uid, name, type, 0, -1, -1, "", note);
+        if (s_Queue && s_Queue.Count() > 0)
+            s_Queue.Get(s_Queue.Count() - 1).admin = admin;
+    }
+
     // An item entering or leaving a box: the actor is the box's single
     // viewer, or the viewers are named in the note.
     static void Item(string kind, OZ_StorageBox box, EntityAI item, string slot)

@@ -1,0 +1,85 @@
+players: StoragePlayers.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_players.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 137; 5 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_players.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_player_cap.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_player_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_player_event_row.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_players.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsPlRefresh  ButtonWidget (parts: BtnOzsPlRefreshEdge, BtnOzsPlRefreshBg)
+  OzsPlFind  EditBox
+  OzsPlList  Frame
+  OzsPlListRows  WrapSpacer: the list's rows go here (ozs_vpp_player_cap, ozs_vpp_player_row); its ScrollWidget is OzsPlListScroll
+  OzsPlName  TextWidget (filled by script)
+  OzsPlUidChip  Frame (parts: OzsPlUidChipBg)
+  OzsPlUid  TextWidget (filled by script)
+  OzsPlStateDot  ImageWidget (the sign ●: icon dot)
+  OzsPlState  TextWidget (filled by script)
+  BtnOzsPlCore  ButtonWidget (parts: BtnOzsPlCoreEdge, BtnOzsPlCoreBg)
+  OzsPlPlaced  TextWidget (filled by script)
+  OzsPlPlacedSub  TextWidget (filled by script)
+  OzsPlStashes  TextWidget (filled by script)
+  OzsPlStashesSub  TextWidget (filled by script)
+  OzsPlMoves  TextWidget (filled by script)
+  OzsPlMovesSub  TextWidget (filled by script)
+  OzsPlPlace0  Frame (parts: OzsPlPlace0Edge, OzsPlPlace0Bg)
+  OzsPlPlaceName0  TextWidget (filled by script)
+  OzsPlPlaceRole0  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen0  ButtonWidget (parts: BtnOzsPlPlaceOpen0Bg)
+  OzsPlPlace1  Frame (parts: OzsPlPlace1Edge, OzsPlPlace1Bg)
+  OzsPlPlaceName1  TextWidget (filled by script)
+  OzsPlPlaceRole1  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen1  ButtonWidget (parts: BtnOzsPlPlaceOpen1Bg)
+  OzsPlPlace2  Frame (parts: OzsPlPlace2Edge, OzsPlPlace2Bg)
+  OzsPlPlaceName2  TextWidget (filled by script)
+  OzsPlPlaceRole2  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen2  ButtonWidget (parts: BtnOzsPlPlaceOpen2Bg)
+  OzsPlPlace3  Frame (parts: OzsPlPlace3Edge, OzsPlPlace3Bg)
+  OzsPlPlaceName3  TextWidget (filled by script)
+  OzsPlPlaceRole3  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen3  ButtonWidget (parts: BtnOzsPlPlaceOpen3Bg)
+  OzsPlPlace4  Frame (parts: OzsPlPlace4Edge, OzsPlPlace4Bg)
+  OzsPlPlaceName4  TextWidget (filled by script)
+  OzsPlPlaceRole4  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen4  ButtonWidget (parts: BtnOzsPlPlaceOpen4Bg)
+  OzsPlPlace5  Frame (parts: OzsPlPlace5Edge, OzsPlPlace5Bg)
+  OzsPlPlaceName5  TextWidget (filled by script)
+  OzsPlPlaceRole5  TextWidget (filled by script)
+  BtnOzsPlPlaceOpen5  ButtonWidget (parts: BtnOzsPlPlaceOpen5Bg)
+  BtnOzsPlKind  ButtonWidget (a select: the script cycles or lists its options ["усі ходи", "лише узяв", "лише поклав", "поставив і прибрав"]); its caption is BtnOzsPlKindText
+  OzsPlEvFind  EditBox
+  OzsPlEvList  Frame
+  OzsPlEvListRows  WrapSpacer: the list's rows go here (ozs_vpp_player_event_row); its ScrollWidget is OzsPlEvListScroll
+
+ROW TEMPLATES
+  ozs_vpp_player_cap.layout  root OZS_PlayerCap (Frame), 2 in the sample, 307 x 22 units, list OzsPlListRows
+      OZS_PlayerCap  Frame
+      PlCapText  TextWidget (filled by script)
+  ozs_vpp_player_row.layout  root OZS_PlayerRow (Button), 6 in the sample, 307 x 40 units, list OzsPlListRows
+      OZS_PlayerRow  ButtonWidget (parts: OZS_PlayerRowEdge, OZS_PlayerRowBg)
+      PlRowDot  ImageWidget (the sign ●: icon dot)
+      PlRowName  TextWidget (filled by script)
+      PlRowFacts  TextWidget (filled by script)
+  ozs_vpp_player_event_row.layout  root OZS_PlEvRow (Frame), 10 in the sample, 1020 x 34 units, list OzsPlEvListRows
+      OZS_PlEvRow  Frame (parts: OZS_PlEvRowLine)
+      PlEvWhen  TextWidget (filled by script)
+      PlEvKind  TextWidget (filled by script)
+      PlEvWhere  TextWidget (filled by script)
+      PlEvCls  TextWidget (filled by script)
+      PlEvQty  TextWidget (filled by script)
+      PlEvCell  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x22
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x6
+
+RESIZE: WHERE THE BROWSER RE-FLOWS (a text unwraps, a box changes its row); the first of them
+  Frame OzsPlPlace4
+  Frame OzsPlPlace5
+  Frame pl29
+  Panel pl38
+  Frame OzsPlEvList

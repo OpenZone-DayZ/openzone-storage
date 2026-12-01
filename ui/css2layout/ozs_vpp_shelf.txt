@@ -1,0 +1,58 @@
+shelf: StorageShelf.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf.layout
+design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
+widgets: 152; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
+
+FILES
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf_row.layout
+  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf_node.layout
+  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_shelf.layout
+
+NAMED WIDGETS OF THE PAGE (FindAnyWidget)
+  BtnOzsShRefresh  ButtonWidget (parts: BtnOzsShRefreshEdge, BtnOzsShRefreshBg)
+  BtnOzsShWhy0  ButtonWidget (parts: BtnOzsShWhy0Edge, sh8, sh9, BtnOzsShWhy0Bg, sh10, sh11)
+  BtnOzsShWhyText0  TextWidget (filled by script)
+  BtnOzsShWhy1  ButtonWidget (parts: BtnOzsShWhy1Edge, sh12, sh13, BtnOzsShWhy1Bg, sh14, sh15)
+  BtnOzsShWhyText1  TextWidget (filled by script)
+  BtnOzsShWhy2  ButtonWidget (parts: BtnOzsShWhy2Edge, sh16, sh17, BtnOzsShWhy2Bg, sh18, sh19)
+  BtnOzsShWhyText2  TextWidget (filled by script)
+  BtnOzsShWhy3  ButtonWidget (parts: BtnOzsShWhy3Edge, sh20, sh21, BtnOzsShWhy3Bg, sh22, sh23)
+  BtnOzsShWhyText3  TextWidget (filled by script)
+  BtnOzsShWhy4  ButtonWidget (parts: BtnOzsShWhy4Edge, sh24, sh25, BtnOzsShWhy4Bg, sh26, sh27)
+  BtnOzsShWhyText4  TextWidget (filled by script)
+  BtnOzsShWhy5  ButtonWidget (parts: BtnOzsShWhy5Edge, sh28, sh29, BtnOzsShWhy5Bg, sh30, sh31)
+  BtnOzsShWhyText5  TextWidget (filled by script)
+  OzsShFind  EditBox
+  OzsShList  Frame
+  OzsShListRows  WrapSpacer: the list's rows go here (ozs_vpp_shelf_row); its ScrollWidget is OzsShListScroll
+  OzsShHead  TextWidget (filled by script)
+  OzsShHeadWhy  Frame (parts: OzsShHeadWhyBg)
+  OzsShHeadWhyText  TextWidget (filled by script)
+  OzsShWhere  RichText (filled by script)
+  OzsShNodes  Frame
+  OzsShNodesRows  WrapSpacer: the list's rows go here (ozs_vpp_shelf_node); its ScrollWidget is OzsShNodesScroll
+  OzsShExplain  RichText (filled by script)
+  BtnOzsShReturn  ButtonWidget (parts: BtnOzsShReturnBg)
+  BtnOzsShOpenBox  ButtonWidget (parts: BtnOzsShOpenBoxEdge, BtnOzsShOpenBoxBg)
+  BtnOzsShTeleport  ButtonWidget (parts: BtnOzsShTeleportEdge, BtnOzsShTeleportBg)
+  BtnOzsShDiscard  ButtonWidget (parts: BtnOzsShDiscardEdge, BtnOzsShDiscardBg)
+
+ROW TEMPLATES
+  ozs_vpp_shelf_row.layout  root OZS_ShelfRow (Button), 7 in the sample, 939 x 46 units, list OzsShListRows
+      OZS_ShelfRow  ButtonWidget (parts: OZS_ShelfRowBg, OZS_ShelfRowLine, OZS_ShelfRowBar)
+      ShRowId  TextWidget (filled by script)
+      ShRowBox  TextWidget (filled by script)
+      ShRowBoxSub  TextWidget (filled by script)
+      ShRowWhen  TextWidget (filled by script)
+      ShRowWhy  Frame (parts: ShRowWhyBg)
+      ShRowWhyText  TextWidget (filled by script)
+      ShRowCls  TextWidget (filled by script)
+      ShRowTree  TextWidget (filled by script)
+      ShRowFrom  TextWidget (filled by script)
+  ozs_vpp_shelf_node.layout  root OZS_ShelfNode (Frame), 5 in the sample, 360 x 18 units, list OzsShNodesRows
+      OZS_ShelfNode  Frame
+      ShelfNodeText  TextWidget (filled by script)
+
+CSS THE ENGINE HAS NO ANSWER FOR
+  border-radius  x9
+  letter-spacing 0.5px (no tracked face for Fira Sans 500)  x6

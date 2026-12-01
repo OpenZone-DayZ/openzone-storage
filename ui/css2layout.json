@@ -1,0 +1,133 @@
+{
+  "note": "The pages of OpenZone Storage in the OpenZone window of VPP, converted from the mockup (docs/specs/2026-11-12-openzone-vpp-mockup/project, boards Storage*.dc.html; ?dz=all draws every state of a page at once) by `python -m dayz_mcp.css2layout ui/css2layout.json [page] [--demo]` from the MCP repository's src. The fonts, the icons and how to mark a page: the core's ui/css2layout.json and docs/specs/2026-11-13-openzone-vpp-page-guide.md. Design: docs/specs/2026-12-01-openzone-storage-vpp-design.md.",
+  "extends": "../../openzone-core/ui/css2layout.json",
+  "out": "../OpenZone_Storage_VPP/gui/layouts",
+  "prefix": "OpenZone_Storage_VPP/gui/layouts",
+  "report": "css2layout",
+  "runtime": null,
+  "strings": {
+    "files": [
+      "../OpenZone_Storage/stringtable.csv"
+    ],
+    "column": "original",
+    "fold": {
+      "І": "I"
+    },
+    "pending": [
+      "css2layout/strings.pending.json"
+    ]
+  },
+  "pages": {
+    "boxes": {
+      "page": "StorageBoxes.dc.html?dz=all",
+      "layout": "ozs_vpp_boxes",
+      "root": "OzsBoxesPane",
+      "auto": "sb",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "lockercard": {
+      "page": "StorageLocker.dc.html?dz=all",
+      "layout": "ozs_vpp_locker_card",
+      "root": "OzsLockerCard",
+      "auto": "lc",
+      "selector": "[data-dz=OzsLockerCard]",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "box": {
+      "page": "StorageBox.dc.html?dz=all",
+      "layout": "ozs_vpp_box",
+      "root": "OzsBoxPane",
+      "auto": "bx",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "history": {
+      "page": "StorageHistory.dc.html?dz=all",
+      "layout": "ozs_vpp_history",
+      "root": "OzsHistoryPane",
+      "auto": "hi",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "rescue": {
+      "page": "StorageRescue.dc.html?dz=all",
+      "layout": "ozs_vpp_rescue",
+      "root": "OzsRescuePane",
+      "auto": "rs",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "shelf": {
+      "page": "StorageShelf.dc.html?dz=all",
+      "layout": "ozs_vpp_shelf",
+      "root": "OzsShelfPane",
+      "auto": "sh",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "find": {
+      "page": "StorageFind.dc.html?dz=all",
+      "layout": "ozs_vpp_find",
+      "root": "OzsFindPane",
+      "auto": "fd",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "players": {
+      "page": "StoragePlayers.dc.html?dz=all",
+      "layout": "ozs_vpp_players",
+      "root": "OzsPlayersPane",
+      "auto": "pl",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "map": {
+      "page": "StorageMap.dc.html?dz=all",
+      "layout": "ozs_vpp_map",
+      "root": "OzsMapPane",
+      "auto": "mp",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    },
+    "health": {
+      "page": "StorageHealth.dc.html?dz=all",
+      "layout": "ozs_vpp_health",
+      "root": "OzsHealthPane",
+      "auto": "hl",
+      "size": [
+        1360,
+        812
+      ],
+      "hidden": true
+    }
+  }
+}

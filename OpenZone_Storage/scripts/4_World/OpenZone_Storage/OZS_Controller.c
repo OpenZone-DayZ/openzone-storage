@@ -248,6 +248,25 @@ class OZS_Controller
         return m_Boxes;
     }
 
+    // The lockers in the world (the admin window's list and map, design
+    // 2026-12-01 §7).
+    array<OZ_StashAnchor> Anchors()
+    {
+        Prune();
+        return m_Anchors;
+    }
+
+    OZ_StashAnchor FindAnchorById(string id)
+    {
+        Prune();
+        for (int i = 0; i < m_Anchors.Count(); i++)
+        {
+            if (m_Anchors.Get(i).OZS_GetId() == id)
+                return m_Anchors.Get(i);
+        }
+        return null;
+    }
+
     // Drop the null slots a deleted box leaves behind.
     protected void Prune()
     {
