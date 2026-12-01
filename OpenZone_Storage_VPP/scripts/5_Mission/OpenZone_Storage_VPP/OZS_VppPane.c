@@ -426,14 +426,18 @@ modded class OZ_VppAdminMenu
     }
 
     // The list and what the engine has, asked again unless asked a moment ago.
+    // The list is the module's biggest common answer (20 KB on the stand) and a page shown
+    // asks for it: a page switch takes the copy at hand while it is under 20 s old. A
+    // write and «Оновити» ask with force.
     protected void OzsAskList(bool force)
     {
+        // What stands and who is in it is the server's own, small: asked every time.
+        OzsAsk(OZS_VppOp.LIVE, "{}");
         int now = GetGame().GetTime();
-        if (!force && now - m_OzsListAsked < 3000)
+        if (!force && m_OzsListAsked > 0 && now - m_OzsListAsked < 20000)
             return;
         m_OzsListAsked = now;
         OzsAsk(OZS_VppOp.LIST, "{}");
-        OzsAsk(OZS_VppOp.LIVE, "{}");
     }
 
     protected void OzsAskOnline()

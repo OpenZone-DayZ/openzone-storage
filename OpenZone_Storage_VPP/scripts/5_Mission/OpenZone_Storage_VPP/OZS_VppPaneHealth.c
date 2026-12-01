@@ -32,7 +32,7 @@ modded class OZ_VppAdminMenu
     // The rooms the board leaves for the two short lists.
     static const int OZS_HL_OPEN_ROWS = 3;
     static const int OZS_HL_SERVER_ROWS = 3;
-    static const int OZS_HL_JOURNAL_LIMIT = 300;
+    static const int OZS_HL_JOURNAL_LIMIT = 150;
 
     override protected void OzsCreated()
     {
@@ -62,7 +62,7 @@ modded class OZ_VppAdminMenu
         if (id != OZS_PAGE_HEALTH)
             return;
         OzsHlPaintAll();
-        OzsHlAsk();
+        OzsHlAsk(false);
     }
 
     override protected void OzsResized()
@@ -104,7 +104,7 @@ modded class OZ_VppAdminMenu
         string n = w.GetName();
         if (n == "BtnOzsHlRefresh")
         {
-            OzsHlAsk();
+            OzsHlAsk(true);
             return true;
         }
         if (n == "BtnOzsHlFiles")
@@ -145,14 +145,16 @@ modded class OZ_VppAdminMenu
 
     // ================================================== asking and taking
 
-    protected void OzsHlAsk()
+    // The small answers first: the journal is the big one, and whatever is asked after it
+    // waits for it on the way to the game. The list only when it is old or the admin asks.
+    protected void OzsHlAsk(bool force)
     {
         OzsAsk(OZS_VppOp.FACTS, "{}");
         OzsAsk(OZS_VppOp.HEALTH, "{}");
+        OzsAskList(force);
         OZS_VppJson j = new OZS_VppJson();
         j.PutInt("limit", OZS_HL_JOURNAL_LIMIT);
         OzsAsk(OZS_VppOp.JOURNAL, j.Text());
-        OzsAskList(true);
     }
 
     protected void OzsHlTakeFacts(bool ok, string json)

@@ -703,25 +703,14 @@ modded class OZ_VppAdminMenu
         OzsSet(m_OzsPlayersPane, "OzsPlStashes", stashText);
         OzsSet(m_OzsPlayersPane, "OzsPlStashesSub", stashSub);
 
-        // His moves, as far as the answer reaches.
+        // His moves, counted by the bridge over all his events (the list below shows the
+        // newest of them only).
         bool known = m_OzsPlData.uid == uid;
-        int took = 0;
-        int put = 0;
+        int took = m_OzsPlData.took;
+        int put = m_OzsPlData.put;
         string lastMove = "—";
-        for (i = 0; i < m_OzsPlData.events.Count(); i++)
-        {
-            OZS_VEvent ev = m_OzsPlData.events[i];
-            bool isTook = OzsPlTook(ev.kind);
-            bool isPut = OzsPlPut(ev.kind);
-            if (!isTook && !isPut)
-                continue;
-            if (took + put == 0)
-                lastMove = OZS_VppText.Stamp(ev.at);
-            if (isTook)
-                took++;
-            else
-                put++;
-        }
+        if (m_OzsPlData.last != "")
+            lastMove = OZS_VppText.Stamp(m_OzsPlData.last);
         if (known)
         {
             int moves = took + put;

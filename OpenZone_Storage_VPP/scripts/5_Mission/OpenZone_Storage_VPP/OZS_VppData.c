@@ -278,6 +278,10 @@ class OZS_VPlayerAnswer
     string tag;
     string uid;
     string name;
+    // His moves over all his events, and the last one's moment (the bridge counts them).
+    int took;
+    int put;
+    string last;
     ref array<ref OZS_VEvent> events;
 
     void OZS_VPlayerAnswer()
