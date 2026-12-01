@@ -89,12 +89,30 @@ and the later runs in [docs/measurements/](docs/measurements/), by date.
 
 | pbo | side | what |
 |---|---|---|
-| `OpenZone_Storage` | client + server | the boxes, the kits, the one action, the proxy (authority, sessions, mirrors, operations, per-turn commits), the fill job, the boot rules, the search bar |
+| `OpenZone_Storage` | client + server | the boxes, the kits, the one action, the proxy (authority, sessions, mirrors, operations, per-turn commits), the fill job, the boot rules, the search bar, and the admin section `storage` the VPP pages ask |
+| `OpenZone_Storage_VPP` | client + server | the module «Сховище» in the OpenZone window of VPP Admin Tools (below) |
 | `OpenZone_Storage_Bridge` | server only, stand | the `oz_storage` verb for the MCP bridge: list, spawn, status, files, tune, lower, and `proxy`/`auth` -- a session driven without a screen |
 | `OpenZone_StorageProbe` | client + server, stand | the measurement probe (crate, fill, inspect, blob round trip, frame monitors, the hologram diagnostic, the client control file) |
 | `OpenZone_StorageProbe_Bridge` | server only, stand | the `oz_probe` verb |
 
-Only the first pbo is meant for players; the other three are stand tooling.
+The first pbo is meant for every server, the second for servers that run VPP Admin Tools
+([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=0)); the other
+three are stand tooling.
+
+### The storage module in VPP
+
+`OpenZone_Storage_VPP` puts the boxes and lockers into the OpenZone window of VPP Admin
+Tools, in Ukrainian and English: the list with filters, distance, «поруч зі мною» and the box
+under the crosshair; a box's contents (give, edit, shelve, move, empty), its versions with a
+diff and a rollback, and the rescue of a box that left the world; the shelf, a class search,
+a player's moves, the map, kits, the storage's health and the admin journal; teleport to a
+box and «поставити на моє місце». The pages are a glue (it knows VPP, the core's window and
+the storage); the server side is the admin section `storage` of `OpenZone_Storage`
+(`OZS_Admin.c`), behind the core's one admin gate, as every module of the series has it.
+What only the game can do -- teleport, kits, the report, moving a box -- the server does
+itself; the rest it asks of the bridge (`/v1/storage/vpp`). Design:
+`docs/specs/2026-12-01-openzone-storage-vpp-design.md` in the series; the pages are
+converted from the mockup's boards by the `dayz` MCP's css2layout (`ui/css2layout.json`).
 
 ## Where a closed box lives
 
@@ -163,6 +181,11 @@ bridge sets `ADMIN_URL`. See openzone-bridge's own README.
   with one unreadable item stays closed ("an admin is needed"); one older than 0.6.0 has
   no route for a session's turns either: a box opens and its session ends at the first
   drag, with "no link to the bridge" on the screen.
+- **For the pages in VPP** (`OpenZone_Storage_VPP`):
+  [VPP Admin Tools](https://steamcommunity.com/sharedfiles/filedetails/?id=1828439124) and the
+  OpenZone tab for it ([OpenZone Core VPP](https://steamcommunity.com/sharedfiles/filedetails/?id=3798436187));
+  the pages built on the bridge's records (versions, the shelf, find, players, the journal)
+  need openzone-bridge **0.10.0 or newer** and say so when it does not answer.
 
 ## Build and run
 

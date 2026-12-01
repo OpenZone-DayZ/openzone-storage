@@ -6,7 +6,7 @@
 name        = "OpenZone Storage";
 author      = "OpenZone";
 authorID    = "";
-version     = "0.3";
-description = "Virtual storage boxes of the OpenZone series: three sizes of crate deployed from a kit, weapon slots, a search bar, a sort and a count button. New in 0.3: the personal stash -- a locker an admin places, where every player opens their own container with the character's own slots. A closed box lives in the server's bridge database; the game only sees an open one. Needs Community Framework and OpenZone Core, and the OpenZone bridge on the server. github.com/OpenZone-DayZ/openzone-storage";
+version     = "0.4";
+description = "Virtual storage boxes of the OpenZone series: three sizes of crate deployed from a kit, weapon slots, a search bar, a sort and a count button, and the personal stash -- a locker an admin places, where every player opens their own container with the character's own slots. New in 0.4: the server side of the storage pages in the OpenZone window of VPP (the pages come with OpenZone Storage for VPP Admin Tools). A closed box lives in the server's bridge database; the game only sees an open one. Needs Community Framework and OpenZone Core, and the OpenZone bridge on the server. github.com/OpenZone-DayZ/openzone-storage";
 tooltip     = "OpenZone Storage";
 overview    = "Virtual storage boxes for OpenZone servers. Needs Community Framework and OpenZone Core; the server also runs the OpenZone bridge.";

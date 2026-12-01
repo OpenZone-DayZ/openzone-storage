@@ -1149,8 +1149,8 @@ FrameWidgetClass OzsMapPane {
    visible 1
    ignorepointer 1
    color 0.361 0.353 0.345 1
-   position 851 776
-   size 113 14
+   position 818 776
+   size 146 14
    hexactpos 1
    vexactpos 1
    hexactsize 1

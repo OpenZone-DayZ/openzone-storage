@@ -1172,7 +1172,7 @@ FrameWidgetClass OzsBoxPane {
          ignorepointer 1
          color 0.074 0.074 0.071 1
          position 31 230
-         size 88 15
+         size 98 15
          hexactpos 1
          vexactpos 1
          hexactsize 1
@@ -1185,7 +1185,7 @@ FrameWidgetClass OzsBoxPane {
            ignorepointer 1
            color 0.627 0.624 0.6 1
            position 6 0
-           size 74 15
+           size 84 15
            hexactpos 1
            vexactpos 1
            hexactsize 1
