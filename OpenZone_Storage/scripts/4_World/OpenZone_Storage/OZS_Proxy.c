@@ -374,6 +374,17 @@ class OZS_Session
     // bridge last said about the record. A session with turns in flight is not
     // finished, however quiet it has gone.
     int m_Flying;
+    // A turn that got no answer at all (OnTurnLost): whether the box still has
+    // to be said again and when, when the row of lost turns began (0: the last
+    // turn was answered), and how many times the box has been said since.
+    protected bool m_Lost;
+    protected float m_LostNext;
+    protected float m_LostAt;
+    protected int m_LostTries;
+    // Which wire an answer belongs to. A letter names the number it went out
+    // under; giving up on it changes the number, so an answer that comes after
+    // all is nobody's.
+    protected int m_Wire;
     int m_SqlVersion;
     int m_SqlRoots;
     int m_SqlEntities;
@@ -607,16 +618,35 @@ class OZS_Session
         if (m_Ended)
             return;
         SyncLid();
+        // A callback that never comes must not hold the wire, whatever the
+        // session is waiting to do.
+        GuardWire();
         // A box that lost items outside the mod ends at once, writing
         // nothing; End waits for a turn still on the wire, and OnCommitted
         // brings it back here.
+        //
+        // FOR THE WIRE AND NOTHING ELSE. A whole write under way is stopped --
+        // what it writes is no longer the truth -- and an emptying finishes by
+        // itself under the authority. Nothing past this return steps either of
+        // them, so End would wait for it for good, and every open would be
+        // turned away meanwhile (2026-12-02, found beside OnTurnLost).
         if (m_Compromised)
         {
+            if (m_Whole)
+            {
+                m_Whole.Abort();
+                m_Whole = null;
+            }
+            m_Emptying = null;
             End();
             return;
         }
         // The absolute letter being written, a budget's worth per frame.
         TickWhole(OZS_Settings.Get().OpenFrameBudgetMs * 0.001);
+        if (m_Ended)
+            return;
+        // A turn nobody answered: the time to say the box again, or to stop.
+        TickLost();
         if (m_Ended)
             return;
         // A sort whose box is being emptied, a few deletions a frame: the
@@ -700,9 +730,18 @@ class OZS_Session
             return true;
         if (m_Watchers.Count() > 0)
             return false;
-        if (m_Flying > 0 || m_Whole || m_Emptying)
+        if (WireBusy() || m_Emptying)
             return false;
         return m_Empty >= OZS_Settings.Get().ProxyIdleSeconds;
+    }
+
+    // NO TURN MAY START: one is on the wire, the whole box is being written
+    // out, or a turn nobody answered waits to be said again.
+    protected bool WireBusy()
+    {
+        if (m_Flying > 0 || m_Lost)
+            return true;
+        return m_Whole != null;
     }
 
     // Nobody is looking any more. The authority is discarded -- not closed:
@@ -734,7 +773,18 @@ class OZS_Session
         // is answered, and the answer brings us back here (OnCommitted).
         // A box being emptied for a sort is no different: it is half gone,
         // and Resort brings us back here when the last entity has.
-        if (m_Auth && (m_Flying > 0 || m_Whole || m_Emptying))
+        //
+        // AND FOR A TURN NOBODY ANSWERED TO BE SAID AGAIN, because the session
+        // ends as soon as its closing letter is posted: a closing letter lost
+        // the same way would leave the record without that turn for good. Not
+        // when there is nothing left to write, and not at the mission's end,
+        // where no frame is coming to say it again in.
+        bool pending = m_Flying > 0;
+        if (m_Whole || m_Emptying)
+            pending = true;
+        if (!pending && m_Lost && !m_Wrote)
+            pending = !OZS_Controller.IsShuttingDown();
+        if (m_Auth && pending)
         {
             m_Closing = true;
             return;
@@ -863,8 +913,19 @@ class OZS_Session
             return false;
         }
         m_Whole = job;
-        OZ_Log.Info("storage: proxy: box " + m_Id + ": the record is being set to what the box holds -- " + job.m_Blobs.Count().ToString() + " root(s), " + job.m_Entities.ToString() + " entity(ies) (" + why + "); writing over the frames it needs");
+        SayWhole("storage: proxy: box " + m_Id + ": the record is being set to what the box holds -- " + job.m_Blobs.Count().ToString() + " root(s), " + job.m_Entities.ToString() + " entity(ies) (" + why + "); writing over the frames it needs");
         return true;
+    }
+
+    // A box said again because a turn got no answer is said every few seconds
+    // for as long as the bridge is away: one warning says it has begun and one
+    // line that it is over (OnTurnLost, OnCommitted), the rest is detail.
+    void SayWhole(string line)
+    {
+        if (m_LostAt > 0)
+            OZ_Log.Dbg(line);
+        else
+            OZ_Log.Info(line);
     }
 
     protected void TickWhole(float budgetSec)
@@ -1099,10 +1160,20 @@ class OZS_Session
     float m_WireWorst;
     int m_WireCount;
 
-    void OnCommitSent()
+    // Answers with the wire the letter goes out on: the reply brings it back
+    // (Hears), and a reply from a wire that was given up on is nobody's.
+    int OnCommitSent()
     {
         m_Flying++;
         m_SentAt = GetGame().GetTickTime();
+        return m_Wire;
+    }
+
+    bool Hears(int wire)
+    {
+        if (m_Ended)
+            return false;
+        return wire == m_Wire;
     }
 
     // ---- a sort waiting for the record -----------------------------------
@@ -1349,6 +1420,15 @@ class OZS_Session
     void OnCommitRefused()
     {
         WireTook();
+        Unhold();
+        m_Flying--;
+        if (m_Flying < 0)
+            m_Flying = 0;
+    }
+
+    // What was waiting for a turn the record did not take, undone.
+    protected void Unhold()
+    {
         // THE ITEM STAYS IN THE BOX, and that is the whole point of waiting:
         // a turn that was not written is a turn in which nothing left. The
         // screen is told so it stops drawing the item in the player's hands.
@@ -1366,9 +1446,92 @@ class OZS_Session
             OZS_Boundary.Uncredited(this, m_Credit);
             m_Credit = null;
         }
-        m_Flying--;
-        if (m_Flying < 0)
-            m_Flying = 0;
+    }
+
+    // A TURN NOBODY ANSWERED: the bridge was being restarted, stood still for
+    // longer than the ten seconds the engine gives a request, or said something
+    // that cannot be read. Whether the turn was written is not known, which is
+    // what tells this from a refusal -- and the letter that puts it right is
+    // the same one, the absolute: it is right whichever of the two happened.
+    //
+    // UNTIL 2026-12-02 THIS ENDED THE SESSION AND LEFT THE FLIGHT STANDING, so
+    // End waited for an answer that was never coming. The session stayed in
+    // the list for good and every open after it was turned away with "the box
+    // is not ready yet": one player's stash, or one box, for as long as the
+    // server ran, with the bridge answering everybody else (a player's report
+    // of that day, ten minutes of trying; the stand's log of 2026-11-26 shows
+    // the same, `flying 1` two minutes after the bridge was back).
+    //
+    // So the wire is freed, whatever waited for the turn is undone as it is
+    // for a refusal, and the box is said again, whole, until the bridge takes
+    // it (TickLost). The players keep their screens; what they do meanwhile
+    // queues as it does behind a letter in flight. A bridge that stays away
+    // still ends the session on its last written turn (section 9).
+    void OnTurnLost(string why)
+    {
+        if (m_Ended)
+            return;
+        m_SentAt = 0;
+        m_Flying = 0;
+        m_Wire++;
+        Unhold();
+        // A sort's letter that got no answer is a sort that has not happened:
+        // the box stands as it stood, and is about to be said that way.
+        m_Resort = false;
+        // A compromised box is not the truth about its record and is not said
+        // again; OnFrame ends the session, now that the wire is free.
+        if (m_Compromised)
+        {
+            OZ_Log.Error("storage: proxy: box " + m_Id + ": " + why + "; the box is compromised and is not written again");
+            return;
+        }
+        float now = GetGame().GetTickTime();
+        if (m_LostAt == 0)
+        {
+            m_LostAt = now;
+            m_LostTries = 0;
+            OZ_Log.Warn("storage: proxy: box " + m_Id + ": " + why + "; whether it was written is not known, so the box is said again, whole, until the bridge takes it");
+            for (int i = 0; i < m_Watchers.Count(); i++)
+                m_Watchers.Get(i).No(0, "#STR_OZ_ERR_NO_BRIDGE", m_Version);
+        }
+        else
+        {
+            OZ_Log.Dbg("storage: proxy: box " + m_Id + ": " + why + " (said again " + m_LostTries.ToString() + " time(s))");
+        }
+        m_Lost = true;
+        m_LostNext = now + OZS_Const.LOST_RETRY;
+    }
+
+    // The engine drops a request at ten seconds and says so; this only guards
+    // a callback that is lost, as the fill's own wait does.
+    protected void GuardWire()
+    {
+        if (m_Flying <= 0 || m_SentAt <= 0)
+            return;
+        float waited = GetGame().GetTickTime() - m_SentAt;
+        if (waited > OZS_Const.REPLY_TIMEOUT)
+            OnTurnLost("a turn got no answer within " + OZS_Const.REPLY_TIMEOUT.ToString() + " s");
+    }
+
+    // The frame's half of it: the box said again when its time has come, the
+    // end when it has been tried long enough.
+    protected void TickLost()
+    {
+        float now = GetGame().GetTickTime();
+        if (!m_Lost || now < m_LostNext)
+            return;
+        // Nothing is said while the box is being written out or emptied.
+        if (m_Whole || m_Emptying)
+            return;
+        if (now - m_LostAt > OZS_Const.LOST_GIVE_UP)
+        {
+            Fail("a turn could not be delivered in " + OZS_Const.LOST_GIVE_UP.ToString() + " s, said " + m_LostTries.ToString() + " time(s)");
+            return;
+        }
+        m_Lost = false;
+        m_LostTries++;
+        // Ready, inside it, ends the session once the bridge counts as down.
+        OZS_Commit.Whole(this, "a turn got no answer");
     }
 
     void OnCommitted(int version, int roots, int entities)
@@ -1377,6 +1540,12 @@ class OZS_Session
         m_Flying--;
         if (m_Flying < 0)
             m_Flying = 0;
+        if (m_LostAt > 0)
+        {
+            float away = GetGame().GetTickTime() - m_LostAt;
+            OZ_Log.Info("storage: proxy: box " + m_Id + ": the bridge took the whole box " + away.ToString() + " s after a turn was lost; the session goes on");
+            m_LostAt = 0;
+        }
         // THE HAND-OVER WAITS FOR THE LAST LETTER ON THE WIRE, NOT FOR THE
         // FIRST ANSWER. One turn at a time makes those the same thing --
         // except for `Across`, which posts three letters and holds its
@@ -1525,6 +1694,14 @@ class OZS_Session
         // An emptying still running finishes by itself under the authority;
         // the discard below only adds what is left of the box to the queue.
         m_Emptying = null;
+        // AND NOBODY WAITS FOR AN ANSWER ANY MORE. End, below, waits for the
+        // wire; a failed session that left a turn standing on it waited for
+        // good (OnTurnLost). An answer that comes after all is nobody's.
+        m_Flying = 0;
+        m_Wire++;
+        m_Lost = false;
+        m_LostAt = 0;
+        m_Resort = false;
         // NO CLOSING WRITE ON THE WAY OUT OF A FAILURE. Whoever called Fail
         // has already decided the record cannot be put straight -- the repair
         // was tried and refused, or the bridge is gone. Trying again from here
@@ -1597,7 +1774,7 @@ class OZS_Session
         // So an operation that arrives while a turn is on the wire waits, and
         // runs when the bridge has answered. Waiting is not buffering: see
         // OZS_Waiting.
-        if (m_Flying > 0 || m_Whole)
+        if (WireBusy())
         {
             // A QUEUE WITH A CEILING. Past it the client is told to start
             // again rather than the server growing a backlog it will have to
@@ -1635,7 +1812,7 @@ class OZS_Session
             w.No(q.m_Handle, "the box is not ready", m_Version);
             return;
         }
-        if (m_Flying > 0 || m_Whole)
+        if (WireBusy())
         {
             if (m_Waiting.Count() >= OZS_Const.MAX_WAITING)
             {
@@ -1731,7 +1908,7 @@ class OZS_Session
     // one of its letters in flight at once, which is the thing being avoided.
     void NextWaiting()
     {
-        if (m_Ended || m_Flying > 0 || m_Whole)
+        if (m_Ended || WireBusy())
             return;
         while (m_Waiting.Count() > 0)
         {
@@ -1755,7 +1932,7 @@ class OZS_Session
             // and nothing will call back to drain the rest. Whoever is behind
             // it would wait for an answer that is never coming, which is a box
             // that stops responding after one refusal.
-            if (m_Flying > 0)
+            if (WireBusy())
                 return;
             if (m_Ended)
                 return;
@@ -1768,6 +1945,8 @@ class OZS_Session
         s = s + " sql v" + m_SqlVersion.ToString() + "/" + m_SqlRoots.ToString() + "r/" + m_SqlEntities.ToString() + "e";
         if (m_Flying > 0)
             s = s + " flying " + m_Flying.ToString();
+        if (m_LostAt > 0)
+            s = s + " lost, said again " + m_LostTries.ToString();
         s = s + Wire();
         if (!m_Auth)
             return s + " NO AUTHORITY";

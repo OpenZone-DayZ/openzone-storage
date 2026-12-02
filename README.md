@@ -149,8 +149,12 @@ always closed and empty.
 **The bridge is mandatory.** A box cannot be shown (`#STR_OZ_ERR_NO_BRIDGE`) while the
 bridge is unreachable or before the boot check has answered, and a session whose bridge
 goes away ends: the record stands at the last confirmed turn, which is also what a crash
-costs. A session is held to the player -- within six metres of the box, or it ends as if
-the screen had been closed. At boot the engine and the bridge reconcile: a box SQL still
+costs. A turn that merely gets no answer -- the bridge was restarted, or stood still for
+longer than the ten seconds the engine gives a request -- does not end it: the whole box is
+written again every three seconds until the bridge takes it, what the players do meanwhile
+waits its turn, and only a minute without success ends the session. A session is held to
+the player -- within six metres of the box, or it ends as if the screen had been closed.
+At boot the engine and the bridge reconcile: a box SQL still
 believes open is a session the last run never ended and is closed on its record, a box
 held open by another server on the same bridge is refused here, and a class the bridge
 remembers that no longer exists in `CfgVehicles`/`CfgWeapons`/`CfgMagazines` gets its

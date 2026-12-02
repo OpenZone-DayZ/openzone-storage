@@ -51,6 +51,12 @@ class OZS_Const
     // Seconds a job waits for the bridge's reply before it gives up; the
     // request itself dies at ten, this only guards a lost callback.
     static const float REPLY_TIMEOUT = 12.0;
+    // A TURN NOBODY ANSWERED (OZS_Session.OnTurnLost): seconds before the box
+    // is said again, whole, and how long the session goes on saying it before
+    // it ends. The second is as long as the core's bridge client lets a bridge
+    // be silent before it counts as down (OZ_BridgeClient.DEAD_MS).
+    static const float LOST_RETRY    = 3.0;
+    static const float LOST_GIVE_UP  = 60.0;
     // Seconds between attempts of the boot exchange while the bridge is down.
     static const float BOOT_RETRY    = 5.0;
     // Events: one batch per second at most, this many per batch, this many

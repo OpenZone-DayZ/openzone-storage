@@ -29,6 +29,7 @@ counting was not enough.
 | the box and the record disagree about totals after a turn | the session rewrites the record from the container | `OZS_Session.OnCommitted` |
 | a repair that does not help | at most `OZS_Const.MAX_REPAIRS` (3) per session, then it says so once and stops | `OZS_Session.OnCommitted` |
 | a refused absolute rewrite | the session ends rather than looping | `OZS_OpReply.m_Whole` |
+| a turn nobody answered: the bridge restarted or stood still past ten seconds, an answer that cannot be read, a callback that never came (2026-12-02) | the wire is freed and the box is said again, whole, every `LOST_RETRY` (3 s) until the bridge takes it; after `LOST_GIVE_UP` (60 s), or once the bridge counts as down, the session ends | `OZS_Session.OnTurnLost`, `TickLost` |
 | anything that drifted and was never noticed | the closing write says what the box holds, absolutely | `OZS_Session.End` |
 
 The identity check is the load-bearing one: it fires at the moment the wrong
@@ -156,6 +157,59 @@ afterwards is lost if the server goes down. A repair that is merely cosmetic
 can be given up; one that is the only way back onto the wire cannot.
 
 Put `MAX_REPAIRS` back to 3 afterwards.
+
+### 6. A turn nobody answers does not shut the box for good
+
+Until 2026-12-02 a turn whose request failed ended the session without giving
+its flight back, so the session waited on the wire for good: it stayed in the
+list, `flying 1`, and every open after it was refused with `#STR_OZS_OPENING`
+("the box is not ready yet") until the server restarted, the bridge answering
+everybody else all the while. The stand's log of 2026-11-26 has the whole of
+it, from a bridge stopped for another check:
+
+```
+17:49:30.911 turn for 961410272-...: rewrite 0 drop 0 add 1
+17:49:32.995 ERROR: a turn of box 961410272-... never reached the bridge (code 7)
+17:49:32.995 ERROR: session 961410272-... ends: a turn never reached the bridge
+17:50:01.198 bridge: answering again
+17:51:51.911 oz_storage -> failed: open refused: #STR_OZS_OPENING
+17:52:02.910 ... watchers 1 waiting 0 sql v1525/8r/14e flying 1 ... OPEN tree 16
+```
+
+Open a box, stop the bridge process, do an ordinary turn at once (the core
+counts the bridge as up for a minute after its last answer), read the status,
+start the bridge again within the minute.
+
+Must show: the warning once, `... got no answer from the bridge (code 7);
+whether it was written is not known, so the box is said again, whole, ...`; a
+status that says `lost, said again N`; more turns asked meanwhile standing in
+`waiting`; after the bridge is back `the bridge took the whole box ... s after
+a turn was lost`, the waiting turns running, and `flying` gone. The record
+(`storage.mjs box <id>`) holds what the box holds.
+
+Then the same with the bridge left down: within about a minute the session
+must end (`session <id> ends: ...` FOLLOWED BY `session <id> ended, ...`), and
+once the bridge is back the box must open.
+
+And a bridge that is there and silent: suspend its process for fifteen seconds
+(`NtSuspendProcess`) and do a turn that carries a file, such as an `in`.
+
+Measured 2026-12-02 on the retail stand (1.30.164423), a personal stash holding
+a rifle and its magazines, `WaitForRecord` off unless said, the bridge started
+out of the working tree:
+
+| run | what happened |
+|---|---|
+| before the change (the published build) | the rifle out with the bridge stopped: `ends: a turn never reached the bridge`, never `ended`; `flying 1`; the magazine's turn dropped; `open refused: #STR_OZS_OPENING` with the bridge answering again; the rifle in the player's hands AND in the record |
+| the same, bridge away 14 s | said again three times, taken 13.8 s after; the magazine's turn and a put-in that had queued ran; the record equals the box, nothing twice |
+| the same from the client's own screen (Alt+click), bridge away 9 s | taken 8.7 s after; the screen stays open throughout, "no link to the network" once |
+| bridge not coming back | ended by itself 54 s after the lost turn (`the bridge is down`); opens refused with `#STR_OZ_ERR_NO_BRIDGE` meanwhile; the stash opened once the bridge was back |
+| bridge suspended, a take-out and a put-in | the turn failed at 10.05 and 10.07 s with code 8; taken 3.9 and 4.3 s after; the lost letter's file gone from the exchange directory |
+| `WaitForRecord` on | the magazine stayed in the box, the player told so, the record equals the box |
+| a sort, then the screen closed | the box stays unsorted, is taken 13.3 s after, the session ends with its closing write, SQL `closed` |
+
+Not reached: an admin's `close` while a turn is lost (the stand's way to it took
+the authority away together with the box).
 
 ## Before release
 

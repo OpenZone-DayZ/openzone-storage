@@ -651,7 +651,8 @@ class OZS_Letter
         order.Clear();
         for (int w = 0; w < blobs.Count(); w++)
             order.Insert(blobs.Get(w));
-        OZ_Log.Info("storage: proxy: box " + m_S.m_Id + ": the record is set to what the box holds -- " + blobs.Count().ToString() + " root(s), " + entities.ToString() + " entity(ies) (" + note + "), written in " + frames.ToString() + " frame(s), " + workMs.ToString() + " ms of work");
+        string said = "storage: proxy: box " + m_S.m_Id + ": the record is set to what the box holds -- " + blobs.Count().ToString() + " root(s), " + entities.ToString() + " entity(ies) (" + note + ")";
+        m_S.SayWhole(said + ", written in " + frames.ToString() + " frame(s), " + workMs.ToString() + " ms of work");
         return Dispatch(letter, true);
     }
 
@@ -668,8 +669,8 @@ class OZS_Letter
             m_S.Fail("the turn could not be written");
             return false;
         }
-        m_S.OnCommitSent();
-        OZS_Bridge.Post(OZS_Const.ROUTE_OP, json, new OZS_OpReply(m_S, whole));
+        int wire = m_S.OnCommitSent();
+        OZS_Bridge.Post(OZS_Const.ROUTE_OP, json, new OZS_OpReply(m_S, wire, whole, letter.file));
         return true;
     }
 }
@@ -855,26 +856,46 @@ class OZS_OpAnswer
 class OZS_OpReply : OZ_BridgeReply
 {
     protected OZS_Session m_S;
+    // The wire the letter went out on (OZS_Session.OnCommitSent).
+    protected int m_Wire;
     // Was the letter this answers the absolute form? A refused ordinary turn
     // can be put straight by one; a refused repair cannot.
     protected bool m_Whole;
+    // The letter's file in the exchange directory, "" when it has none.
+    protected string m_File;
 
-    void OZS_OpReply(OZS_Session s, bool whole = false)
+    void OZS_OpReply(OZS_Session s, int wire, bool whole, string file)
     {
         m_S = s;
+        m_Wire = wire;
         m_Whole = whole;
+        m_File = file;
+    }
+
+    // Is the session still waiting for this answer? Not once it has ended, and
+    // not once it has given up on the letter and said the box again: counted
+    // then, a late answer would free the wire under the letter that is on it.
+    protected bool Awaited()
+    {
+        if (!m_S)
+            return false;
+        if (m_S.Hears(m_Wire))
+            return true;
+        OZ_Log.Dbg("storage: proxy: box " + m_S.m_Id + ": an answer to a turn nobody waits for any more");
+        return false;
     }
 
     override void OnBody(string json)
     {
-        if (!m_S)
+        if (!Awaited())
             return;
         OZS_OpAnswer a = new OZS_OpAnswer();
         string err;
         if (!JsonFileLoader<OZS_OpAnswer>.LoadData(json, a, err) || !a)
         {
-            OZ_Log.Error("storage: proxy: the bridge's answer to a turn cannot be read: " + err);
-            m_S.Fail("the bridge's answer to a turn could not be read");
+            // Whatever answered did not say what became of the turn.
+            DropFile();
+            m_S.OnTurnLost("the answer to a turn cannot be read: " + err);
             return;
         }
         if (!a.ok)
@@ -904,12 +925,28 @@ class OZS_OpReply : OZ_BridgeReply
         m_S.OnCommitted(a.version, a.roots, a.entities);
     }
 
+    // Code 7 is a bridge that is not there, code 8 one that did not answer
+    // within the engine's ten seconds (both measured 2026-12-02, retail
+    // 1.30.164423), 5 an HTTP error, 0 a silence the bridge client heard as
+    // one (OZ_BridgeReply.OnQuiet) or a letter it never sent.
     override void OnFail(int code)
     {
-        if (!m_S)
+        if (!Awaited())
             return;
-        OZ_Log.Error("storage: proxy: a turn of box " + m_S.m_Id + " never reached the bridge (code " + code.ToString() + ")");
-        m_S.Fail("a turn never reached the bridge");
+        DropFile();
+        m_S.OnTurnLost("a turn got no answer from the bridge (code " + code.ToString() + ")");
+    }
+
+    // THE FILE OF A LETTER NOBODY ANSWERED IS THIS SIDE'S AGAIN, and goes: the
+    // box is about to be said in a file of its own, and a bridge that comes to
+    // the old letter late must not find it -- it refuses the letter then.
+    protected void DropFile()
+    {
+        if (m_File == "")
+            return;
+        string path = OZS_Store.XchgPath(m_File);
+        if (FileExist(path))
+            DeleteFile(path);
     }
 }
 
