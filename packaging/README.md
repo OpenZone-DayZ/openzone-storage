@@ -49,7 +49,9 @@ the full set; the tags each item carries:
 | item | tags |
 |---|---|
 | OZ_Storage (3803455084) | Mod, Mechanics, Props |
-| OZ_Storage_VPP (3849363603) | Mod, Mechanics |
+
+Until 2026-12-02 the storage pages in VPP were an item of their own, OZ_Storage_VPP
+(3849363603); they are part of OZ_Storage now.
 
 The procedure and its reasons are written out in `openzone-radio/docs/publishing.md`.
 
