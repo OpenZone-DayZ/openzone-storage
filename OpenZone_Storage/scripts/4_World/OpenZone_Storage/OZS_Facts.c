@@ -1,8 +1,8 @@
 // The storage module's card on Ядро › Огляд (the core's OZ_AdminFacts, VPP
 // rework 2026-11-12, design §4.3): what is placed, what is open and whether the
 // bridge has answered the boot exchange. Since 2026-12-01 the module has pages of
-// its own (OpenZone_Storage_VPP; design docs/specs/2026-12-01-openzone-storage-vpp-
-// design.md), served by this server's admin section "storage": the card says the
+// its own (scripts/5_Mission/VPP, compiled only where VPP is loaded; design
+// docs/specs/2026-12-01-openzone-storage-vpp-design.md), served by this server's admin section "storage": the card says the
 // module works (Pages 1). Its settings are read at the start only: "reload every
 // module" leaves them.
 class OZS_Facts : OZ_AdminFactsProvider

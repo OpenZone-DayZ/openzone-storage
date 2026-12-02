@@ -14,18 +14,18 @@ name = "openzone-storage"
 # OpenZone_StorageProbe_Bridge -- server only: the `oz_probe` verb for the MCP
 #                                 bridge (world_exec). Requires @DZMCP_Bridge.
 #
-# OpenZone_Storage        -- the mod (boxes, actions, controller, store).
-# OpenZone_Storage_VPP    -- the module "Сховище" of the OpenZone admin window, a glue
-#                            pbo that hard-requires VPP Admin Tools and the core's
-#                            OpenZone_VPP (design docs/specs/2026-12-01-openzone-storage-
-#                            vpp-design.md in E:\openzone). It is in `mods` because this
-#                            stand loads both (dayz-mcp.local.toml); a machine without
-#                            them takes it out again.
+# OpenZone_Storage        -- the mod (boxes, actions, controller, store), and the module
+#                            "Сховище" of the OpenZone window in VPP Admin Tools
+#                            (scripts/5_Mission/VPP, gui/layouts/ozs_vpp_*; design
+#                            docs/specs/2026-12-01-openzone-storage-vpp-design.md in
+#                            E:\openzone), compiled only where VPP is loaded (#ifdef
+#                            AVPPAdminTools); until 2026-12-02 the glue pbo
+#                            OpenZone_Storage_VPP.
 # OpenZone_Storage_Bridge -- server only: the `oz_storage` verb for the MCP
 #                            bridge (world_exec). Requires @DZMCP_Bridge.
-mods = ["OpenZone_Storage", "OpenZone_Storage_VPP", "OpenZone_Storage_Bridge", "OpenZone_StorageProbe", "OpenZone_StorageProbe_Bridge"]
+mods = ["OpenZone_Storage", "OpenZone_Storage_Bridge", "OpenZone_StorageProbe", "OpenZone_StorageProbe_Bridge"]
 # The css2layout demos (`_demo_*.layout`, ignored by git) are written beside the pages they
-# show, inside OpenZone_Storage_VPP; the game never loads them, so they stay out of the pbo.
+# show, in OpenZone_Storage/gui/layouts; the game never loads them, so they stay out of the pbo.
 # `exclude` replaces the MCP's default list, which is repeated here; `stage` packs a copy
 # without them instead of refusing the build.
 exclude = [".git", "*.blend", "*.blend1", ".gitignore", ".gitattributes", "README.md", "*.ps1", "_demo_*.layout"]

@@ -1,12 +1,12 @@
-shelf: StorageShelf.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf.layout
+shelf: StorageShelf.dc.html?dz=all -> OpenZone_Storage/gui/layouts/ozs_vpp_shelf.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
 widgets: 152; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
-  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf.layout
-  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf_row.layout
-  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_shelf_node.layout
-  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_shelf.layout
+  OpenZone_Storage/gui/layouts/ozs_vpp_shelf.layout
+  OpenZone_Storage/gui/layouts/ozs_vpp_shelf_row.layout
+  OpenZone_Storage/gui/layouts/ozs_vpp_shelf_node.layout
+  OpenZone_Storage/gui/layouts/_demo_ozs_vpp_shelf.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzsShRefresh  ButtonWidget (parts: BtnOzsShRefreshEdge, BtnOzsShRefreshBg)

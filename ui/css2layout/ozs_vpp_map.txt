@@ -1,11 +1,11 @@
-map: StorageMap.dc.html?dz=all -> OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map.layout
+map: StorageMap.dc.html?dz=all -> OpenZone_Storage/gui/layouts/ozs_vpp_map.layout
 design size 1360 x 812, measured again one, two and three steps of 240 x 160 larger
 widgets: 129; 0 of them the browser re-flows as the page grows (the rule keeps them as designed)
 
 FILES
-  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map.layout
-  OpenZone_Storage_VPP/gui/layouts/ozs_vpp_map_near_row.layout
-  OpenZone_Storage_VPP/gui/layouts/_demo_ozs_vpp_map.layout
+  OpenZone_Storage/gui/layouts/ozs_vpp_map.layout
+  OpenZone_Storage/gui/layouts/ozs_vpp_map_near_row.layout
+  OpenZone_Storage/gui/layouts/_demo_ozs_vpp_map.layout
 
 NAMED WIDGETS OF THE PAGE (FindAnyWidget)
   BtnOzsMapMe  ButtonWidget (parts: BtnOzsMapMeEdge, BtnOzsMapMeBg)

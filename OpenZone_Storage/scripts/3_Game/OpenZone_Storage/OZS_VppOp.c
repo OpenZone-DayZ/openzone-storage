@@ -1,7 +1,7 @@
 // The storage module of the OpenZone window in VPP: the admin section's name and
 // its ops, one spelling for the server (OZS_AdminSection) and for the window's
-// pages (OpenZone_Storage_VPP). A string typed twice in two pbos drifts apart
-// without a word. Design: docs/specs/2026-12-01-openzone-storage-vpp-design.md.
+// pages (scripts/5_Mission/VPP, compiled only where VPP is loaded). A string typed
+// twice drifts apart without a word. Design: docs/specs/2026-12-01-openzone-storage-vpp-design.md.
 class OZS_VppOp
 {
     static const string SECTION   = "storage";
